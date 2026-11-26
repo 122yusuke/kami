@@ -1,0 +1,17 @@
+pr-video/output/preview_*.png
+__pycache__/
+*.pyc
+GANMA_PEACH_project.zip
+GANMA_PEACH_images.zip
+pr-video/assets/bg/frames_v3/
+pr-video/assets/models/
+pr-video/output/GANMA_PEACH_opening_3840x2160_sacred_nosound_mandala-hex12_neo.mp4
+pr-video/output/GANMA_PEACH_opening_4K_neo_epic.mp4
+pr-video/output/GANMA_PEACH_opening_3840x2160_epic_sacred_mandala-hex12_neo.mp4
+# rendered videos are build outputs (reproducible from src/); committing each render filled the disk
+pr-video/output/*.mp4
+pr-video/output/*.mov
+pr-video/output/GANMA_PEACH_images_download.zip
+pr-video/assets/bg/frames_v3g/
+pr-video/assets/neo_src/_*
+pr-video/assets/neo_src/_*
