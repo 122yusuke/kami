@@ -15,6 +15,6 @@ python3 "$D/src/render.py" "$W" still "$W/warm.png" 65    # fills the numba cach
 seq 0 23 | xargs -P 4 -I{} sh -c 'python3 "$0/src/render.py" "$1" range $(({}*136)) $(({}*136+136)) "$1/seg/{}.mp4"' "$D" "$W"
 for i in $(seq 0 23); do echo "file '$i.mp4'"; done > "$W/seg/list.txt"
 ffmpeg -v error -y -f concat -i "$W/seg/list.txt" -c copy "$W/master.mp4"; O="$D/output/PEACH_OPENING"; AU=(-af volume=-1.8dB -c:a aac -b:a 320k -movflags +faststart); BT=(-color_primaries bt709 -color_trc bt709 -colorspace bt709)
-ffmpeg -v error -y -i "$W/master.mp4" -i "$D/output/soundtrack.wav" -c:v libx264 -preset fast -crf 19 -maxrate 60M -bufsize 60M "${BT[@]}" "${AU[@]}" "${O}_4K60.mp4"
-ffmpeg -v error -y -i "$W/master.mp4" -i "$D/output/soundtrack.wav" -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 17 "${BT[@]}" "${AU[@]}" "${O}_1080p60.mp4"
+ffmpeg -v error -y -i "$W/master.mp4" -i "$D/output/soundtrack.wav" -c:v libx264 -preset fast -b:v 34M -maxrate 60M -bufsize 60M "${BT[@]}" "${AU[@]}" "${O}_4K60.mp4"
+ffmpeg -v error -y -i "$W/master.mp4" -i "$D/output/soundtrack.wav" -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 18 -maxrate 30M -bufsize 30M "${BT[@]}" "${AU[@]}" "${O}_1080p60.mp4"
 ffmpeg -v error -y -i "${O}_1080p60.mp4" -an -c:v copy -movflags +faststart "${O}_1080p60_silent.mp4"
