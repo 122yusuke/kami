@@ -21,7 +21,7 @@ def a_bars(b,l,n):
 def a_scroll(bg,ink,who,side,sp=1.,grade='mono',tag=None):
     """the wordmark, bigger than the room, passes behind her"""
     def f(b,l,n):
-        im=flat(bg); m=letters()[1]; s=H*1.42/m.shape[0]; w=m.shape[1]*s; x=(-(l*330*sp+45*ease(l%1,5)))%w if side<0 else (l*330*sp+45*ease(l%1,5))%w
+        im=flat(bg); m=letters()[1]; s=H*1.42/m.shape[0]; w=m.shape[1]*s; x=(side*l*190*sp)%w
         for k in(-1,0,1): stamp(im,m,x+k*w*1.03,H*.5,ink,1.,0,.5,s,vs=True)
         rect(im,0,H*.5-9,W*ease(l/1.2,3),H*.5+9,RED if bg is not RED else PAPER)
         k=ease(l/.7,4); c,a=fig(who,grade,1600*(1.0+.04*l/n+.012*punch(b,8)),W/2+side*(1-k)*900,30); im=over(im,c,a)
@@ -31,18 +31,18 @@ def a_scroll(bg,ink,who,side,sp=1.,grade='mono',tag=None):
 CN=['THAILAND','SINGAPORE','HONG KONG','TAIWAN','PHILIPPINES','12 COUNTRIES']
 def a_names(b,l,n):
     """one country per beat, set as tall as the screen"""
-    i=min(int(l),5); q=l-i; inv=i%2; bg,ink=(INK,PAPER) if inv else (PAPER,INK)
+    i=min(int(l),5); q=l-i; inv=i>2; bg,ink=(INK,PAPER) if inv else (PAPER,INK)
     if i==5: bg,ink=RED,PAPER
     im=flat(bg); m=text(CN[i],300,900,125,-.04); sx=fitw(m,W-90); k=ease(q/.4,5); hh=[1.,.62,.36,.2]; y=40.
     for j,h_ in enumerate(hh):
-        h=H*.43*h_; sy=h*S/(m.shape[0]*.80); M=np.float32([[sx,0,45*S+(1-k)*(-1)**j*900*S],[0,sy,y*S-m.shape[0]*.16*sy]]); a=cv2.warpAffine(m,M,(PW,PH))[...,None]; im=im*(1-a)+a*(ink if j or i==5 else RED if i in(0,3) else ink); y+=h+22
+        h=H*.43*h_; sy=h*S/(m.shape[0]*.80); M=np.float32([[sx,0,45*S+(1-k)*(-1)**j*(j>0)*160*S],[0,sy,y*S-m.shape[0]*.16*sy]]); a=cv2.warpAffine(m if j==0 else outline(CN[i],300,900,8)[2:,2:],M,(PW,PH))[...,None]; im=im*(1-a)+a*(ink if j or i==5 else RED if i in(0,2,4) else ink); y+=h+22
     return im,fx(bloom=.08,vig=.3,grain=1.3,shake=10*np.exp(-q*8),split=9*np.exp(-q*8))
 def a_void(b,l,n):
     im=flat(INK); s=150*(1-smooth((l-.2)/1.5))+5; q=1 if l<1.86 else 0; rect(im,W/2-s,H/2-s,W/2+s,H/2+s,RED,q); return im,fx(bloom=.4,vig=.6,grain=1.)
 def echo(im,l,b,y,w,cols,top,n=16,dx=0.,dy=1.):
     """stacked copies of the wordmark: extrusion made of print"""
     for k in range(n,-1,-1):
-        p=k/n; ox=(150*np.sin(b*.785-p*2.2)+dx*260)*p; oy=dy*(330*p)*(1+.35*punch(b-p*.35,5)); logo(im,W/2+ox,y+oy,w*(1-.34*p),cols[k%2] if k else top)
+        p=k/n; ox=(150*np.sin(b*.393-p*2.2)+dx*260)*p; oy=dy*(330*p)*(1+.07*punch(b-p*.35,4)); logo(im,W/2+ox,y+oy,w*(1-.34*p),cols[k%2] if k else top)
 def a_drop(b,l,n):
     im=flat(RED); k=ease(l/.5,5); w=1580*(1.5-.5*k)*(1+.03*punch(b,8)); echo(im,l,b,H*.33,w,(INK,PAPER),PAPER,18)
     if l>=4:
@@ -53,7 +53,7 @@ def a_rows(word_,who,bg,ink,box,side=1,grade='mono'):
     def f(b,l,n):
         im=flat(bg); k=ease(l/.5,5); full_=text(word_,212,900,125,-.035); ol=outline(word_,212,900,5); gap=70*S
         for j in range(5):
-            m=full_ if j%2==0 else ol; w=(m.shape[1]+gap)/S; d=(-1)**j; x=((l*210+60*ease(l%1,5)+j*300)*d)%w; y=H*(.10+.2*j)
+            m=full_ if j%2==0 else ol; w=(m.shape[1]+gap)/S; d=(-1)**j; x=((l*105+j*300)*d)%w; y=H*(.10+.2*j)
             for q in range(-1,int(W/w)+2): stamp(im,m,x+q*w,y,ink,1.,0,.5)
         bw=560; x0=W/2+side*330-bw/2; rect(im,x0,H*(1-k),x0+bw,H,box); c,a=fig(who,grade,1520*(1+.03*l/n+.014*punch(b,8)),W/2+side*(330+(1-k)*700),52); return over(im*(1-.45*np.clip(soft(a,22)-a[...,0],0,1)[...,None]),c,a),fx(bloom=.10,vig=.35,grain=1.3,shake=8*punch(b,9),split=9*np.exp(-l*6))
     return f
@@ -78,7 +78,7 @@ def a_grid(C,Rr,step,seed):
     def f(b,l,n):
         im=flat(INK); i=int(l/step); q=l/step-i; g=int(6*S); w,h=PW//C,PH//Rr
         for j in range(C*Rr):
-            x,y=(j%C)*w,(j//C)*h; t=tile(int(ids[i][j]),w-g,h-g); new=i==0 or ids[i][j]!=ids[i-1][j]; k=ease(q/.35,4) if new else 1; o=int((h-g)*(1-k))
+            x,y=(j%C)*w,(j//C)*h; t=tile(int(ids[i][j]),w-g,h-g); new=i>0 and ids[i][j]!=ids[i-1][j]; k=ease(q/.35,4) if new else 1; o=int((h-g)*(1-k))
             if o>0 and i: p=tile(int(ids[i-1][j]),w-g,h-g); im[y+g//2:y+g//2+o,x+g//2:x+g//2+w-g]=p[h-g-o:]
             im[y+g//2+o:y+g//2+h-g,x+g//2:x+g//2+w-g]=t[:h-g-o]
         return im,fx(bloom=.10,vig=.3,grain=1.3,shake=7*punch(b,9),split=6*punch(b,9),flash=.0)
@@ -108,7 +108,7 @@ def a_cast(b,l,n):
     """five looks, five columns"""
     im=flat(INK); w=W/5; bg=(RED,PAPER,INK,PAPER,RED)
     for i in range(5):
-        q=l-i*.5
+        q=l-i*.5+.2
         if q<0: continue
         k=ease(q/.4,5); o=(1-k)*H*(1 if i%2 else -1); lay=np.ones((PH,PW,3),np.float32)*bg[i]; c,a=fig(CAST[i],'mono',1500*(1+.03*l/n+.012*punch(b,8)),(i+.5)*w+(12 if i==1 else 0),70+o); lay=over(lay,c,a); x0,x1=int(i*w*S),int((i+1)*w*S); y0,y1=max(int(o*S),0),min(int((H+o)*S),PH); im[y0:y1,x0:x1]=lay[y0:y1,x0:x1]
     return im,fx(bloom=.10,vig=.3,grain=1.3,shake=8*punch(b*2,9),split=6*punch(b,8))
