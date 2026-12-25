@@ -59,3 +59,18 @@ python3 src/fetch_kit.py <DriveフォルダID> kit
 ## 権利
 
 プレスキットの写真・映像・ロゴはこのリポジトリに含めていません。音楽は自作の合成音、声は LJSpeech（パブリックドメイン）で学習した音声合成です。書体は Archivo と JetBrains Mono（SIL OFL）です。
+
+## Three more films (`trio/`)
+
+Three 60-second openings, each its own world. Stills and the logo only: no video footage.
+
+| film | look | music |
+|---|---|---|
+| `paper.py` PAPER CUT | cut-paper collage moved by hand, 12 poses a second | 120 BPM disco house |
+| `sea.py` PEACH SEA | a 3D sea from dawn to night, giant letters and portraits | 128 BPM melodic techno |
+| `blossom.py` BLOSSOM | 300,000 peach petals that keep turning into her and her name | 144 BPM trance with koto and drums |
+
+    python3 trio/tracks.py paper work/paper.wav
+    python3 trio/paper.py work paper.mp4                       # --from / --to render a part, --sheet 1,2,3 a contact sheet
+
+`work` is the assets folder that `build.sh` prepares. `sea.py` and `blossom.py` are slow on a CPU: render parts side by side with `LP_NUM_THREADS=1`.
