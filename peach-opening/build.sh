@@ -14,4 +14,8 @@ python3 audio.py "$W/voice" "$W/soundtrack.wav"
 # picture: twenty 3-second slices, four at a time
 seq 0 19 | LP_NUM_THREADS=1 xargs -P 4 -I{} bash -c 'i={}; python3 render.py "$0" "$0/out/c$(printf %02d $i).mp4" --from $((i*3)) --to $((i*3+3)) --crf 14' "$W"
 (cd "$W/out"; for i in $(seq -w 0 19); do echo "file 'c$i.mp4'"; done > list.txt; ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy PEACH_OPENING_nosound.mp4
- ffmpeg -v error -y -i PEACH_OPENING_nosound.mp4 -i ../soundtrack.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 320k -movflags +faststart PEACH_OPENING.mp4)
+ # delivery size: two-pass 24 Mbit/s. Sound is lowered 2.2 dB because AAC overshoots a club-loud master (the WAV keeps full level)
+ C="-c:v libx264 -preset medium -b:v 24M -maxrate 45M -bufsize 60M -pix_fmt yuv420p -g 60 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv"
+ ffmpeg -v error -y -i PEACH_OPENING_nosound.mp4 $C -pass 1 -an -f null /dev/null
+ ffmpeg -v error -y -i PEACH_OPENING_nosound.mp4 $C -pass 2 -an -movflags +faststart PEACH_OPENING_nosound_1080p60.mp4
+ ffmpeg -v error -y -i PEACH_OPENING_nosound_1080p60.mp4 -i ../soundtrack.wav -map 0:v -map 1:a -c:v copy -af volume=-2.2dB -c:a aac -b:a 320k -cutoff 20000 -movflags +faststart PEACH_OPENING_1080p60.mp4)
