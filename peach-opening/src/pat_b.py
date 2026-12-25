@@ -37,8 +37,8 @@ def t_field(b,c1,c2,g=.5):
 def t_rays(b,c,g=.5,n=18): a=np.arctan2(TY-.55,TX); return (np.clip(np.sin(a*n+b*1.2)*3,0,1)*np.exp(-np.hypot(TX,TY-.55)*.6)*g)[...,None]*c
 def t_word(s,sub=None,c1=BLUE,c2=VIO,w=.86):
     def f(b,l,n):
-        t=t_field(b,c1,c2,.45+.35*punch(b,4)); m=text(s,300,900,125,-.03); k=ease(l/.4,5); tstamp(t,m,.5,.5 if not sub else .44,w*(1.2-.2*k),WHITE)
-        if sub: tstamp(t,text(sub,80,700,125,.3),.5,.80,.42,WHITE,smooth((l-.4)/.4))
+        t=t_field(b,c1,c2,.45+.35*punch(b,4)); m=text(s,300,900,125,-.03); k=ease(l/.4,5); tstamp(t,m,.5,.5 if not sub else .40,w*(1.2-.2*k),WHITE)
+        if sub: tstamp(t,text(sub,110,800,125,.12),.5,.74,.60,WHITE,smooth((l-.4)/.4))
         return t
     return f
 def t_small(s,k=1.,w=.42): 
@@ -96,9 +96,17 @@ def crowd(i):
                 if r.random()<.35: [d.line([(hx,hy),(hx+q,hy-17*s)],fill=255,width=4) for q in(-7,0,6)]
         x+=r.uniform(46,74)*s
     a=np.array(m).astype(np.float32)/255; g=cv2.GaussianBlur(a,(0,0),1.2); up=np.clip(g-np.roll(cv2.GaussianBlur(a,(0,0),1.6),3,0),0,1)*a; return np.dstack([up,a]).astype(np.float32)
+def row(im,t,x,y0,y1,z,cam,c):
+    """a row 88 m long; where it passes the camera it is cut into slices so only the hidden part drops out"""
+    for q in(-44,0):
+        P=wall(x+q,x+q+44,y0,y1,z)
+        if cam(P)[1].min()>=.3: quad(im,t,P,cam,c)
+        else:
+            w=t.shape[1]//40
+            for k in range(40): quad(im,t[:,k*w:(k+1)*w],wall(x+q+k*1.1,x+q+(k+1)*1.1,y0,y1,z),cam,c)
 def put_crowd(im,cam,b,col,jump,rim_,rows=16,z0=10.,dz=1.75):
     for i in range(rows):
-        z=z0+i*dz; t=crowd(i%8); hy=.42*jump*abs(np.sin(np.pi*(b+.13*(i%3))))**.8; f=np.exp(-i*.05); c=np.array([*(col*rim_*f),.012/(rim_*f)],np.float32); x=((i*37)%11-5)*.6; [quad(im,t,wall(x+q,x+q+44,-1.25+hy,2.95+hy,z),cam,c) for q in(-44,0)]
+        z=z0+i*dz; t=crowd(i%8); hy=.42*jump*abs(np.sin(np.pi*(b+.13*(i%3))))**.8; f=np.exp(-i*.05); c=np.array([*(col*rim_*f),.012/(rim_*f)],np.float32); x=((i*37)%11-5)*.6; row(im,t,x,-1.25+hy,2.95+hy,z,cam,c)
 # ---- lights
 def proj(o,cam,p,q,wd,c,ln=.55):
     a,z=cam([p,q])

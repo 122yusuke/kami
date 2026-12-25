@@ -1,0 +1,14 @@
+#!/bin/bash
+# The three alternative openings (A MONOLITH, B ARENA, C PEACH POP).   ./build_patterns.sh KIT_DIR WORK_DIR
+# Uses the photos prepared by build.sh; run that first with the same folders. Finished chunks are kept, so it can be resumed.
+set -e; K="$1"; W="$2"; D=$(cd "$(dirname "$0")"; pwd); P="$K/Artist pic_PEACH"; export RS="${RS:-2}" D W; mkdir -p "$W/seg3" "$W/snd" "$D/output"
+[ -f "$W/mat/A11.png" ] || python3 "$D/src/matte.py" "$P/PEACH_pic①.jpeg" "$W/mat/A11.png"; [ -f "$W/mat/A12.png" ] || python3 "$D/src/matte.py" "$P/PEACH_pic②.jpeg" "$W/mat/A12.png"
+for k in A B C; do python3 "$D/src/audio3.py" $k "$W/snd/$k.wav"; python3 "$D/src/patterns.py" "$W" $k still "$W/warm.png" 34; done      # the stills fill the numba cache before going parallel
+one(){ f="$W/seg3/$1$(printf %02d $2).mp4"; [ -s "$f" ] && exit 0; n=$(($2*4*$3)); python3 "$D/src/patterns.py" "$W" $1 range $n $((n+4*$3)) "$W/seg3/t$1$2.mp4" && mv "$W/seg3/t$1$2.mp4" "$f"; }; export -f one
+for k in "A 23" "B 26" "C 24"; do set -- $k; for i in $(seq 0 23); do echo $1 $i $2; done; done | xargs -P 4 -L1 bash -c 'one $0 $1 $2'
+AU=(-af volume=-1.8dB -c:a aac -b:a 320k -movflags +faststart); BT=(-color_primaries bt709 -color_trc bt709 -colorspace bt709)
+for k in A_MONOLITH B_ARENA C_PEACHPOP; do l=${k%%_*}; O="$D/output/PEACH_$k"
+  for f in "$W"/seg3/$l??.mp4; do echo "file '$(basename "$f")'"; done > "$W/seg3/$l.txt"; ffmpeg -v error -y -f concat -i "$W/seg3/$l.txt" -c copy "$W/master_$l.mp4"
+  ffmpeg -v error -y -i "$W/master_$l.mp4" -i "$W/snd/$l.wav" -c:v libx264 -preset fast -b:v 34M -maxrate 60M -bufsize 60M "${BT[@]}" "${AU[@]}" "${O}_4K60.mp4"
+  ffmpeg -v error -y -i "$W/master_$l.mp4" -i "$W/snd/$l.wav" -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 18 -maxrate 30M -bufsize 30M "${BT[@]}" "${AU[@]}" "${O}_1080p60.mp4"
+done
