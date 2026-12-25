@@ -15,4 +15,4 @@ seq 0 11 | xargs -P 4 -I{} sh -c 'python3 "$0/src/render.py" "$1" range $(({}*27
 for i in $(seq 0 11); do echo "file '$i.mp4'"; done > "$W/seg/list.txt"
 N="$D/output/PEACH_OPENING_1080p60"
 ffmpeg -v error -y -f concat -i "$W/seg/list.txt" -c copy -movflags +faststart "${N}_silent.mp4"
-ffmpeg -v error -y -i "${N}_silent.mp4" -i "$D/output/soundtrack.wav" -c:v copy -c:a aac -b:a 320k -movflags +faststart "$N.mp4"
+ffmpeg -v error -y -i "${N}_silent.mp4" -i "$D/output/soundtrack.wav" -c:v copy -af volume=-1.8dB -c:a aac -b:a 320k -movflags +faststart "$N.mp4"
