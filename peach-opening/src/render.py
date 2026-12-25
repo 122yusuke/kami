@@ -218,8 +218,8 @@ def circ(c,t0,sp,cx,cy,r,R0=290,R1=390,grade='red',capt=None,rush=0.):
     def f(b,l,n):
         u=l/n; t=t0+l*.4*sp; x,y,rr=[(np.interp(t,v[0],v[1]) if isinstance(v,tuple) else v) for v in(cx,cy,r)]
         z=max((R0+(R1-R0)*u+26*punch(l*.25,14)),1)/rr*np.exp(rush*smooth((l-n+1.4)/1.4)**2)
-        src=clip(c,t); src=(src*FEATH).astype(np.uint8) if z<1.4 else src
-        im=GR[grade](cam(src,z,x,y,edge=cv2.BORDER_CONSTANT))*dim(); cap(im,capt,l,n)
+        src=clip(c,t); src=(src*FEATH).astype(np.uint8) if z<1.1 else src
+        im=GR[grade](cam(src,z,x,y,edge=cv2.BORDER_CONSTANT))*dim(); im*=1-.8*np.exp(-((NY-.415)/.055)**2-(NX/.34)**2)[...,None]; cap(im,capt,l,n)
         return im,fx(split=14*np.exp(-l*5),bloom=.7,flash=.20*np.exp(-l*6),zb=(.10 if rush else 0)*smooth((l-n+1)/1))
     return f
 def s_hero(b,l,n):
@@ -370,20 +370,20 @@ V=foot
 SHOTS=[(0,8,s_horizon),(8,12,s_wake),(12,16,s_eye),
  (16,20,circ('V23',40.2,1,972,557,241,capt='SINGAPORE')),
  (20,24,circ('V27',.10,.62,([0,.5,1,1.4],[941,898,867,860]),([0,.5,1,1.4],[483,446,483,470]),([0,.5,1,1.4],[359,433,600,760]),capt='HONG KONG')),
- (24,28,circ('V23',90.9,.8,975,486,320,300,420,capt='TAIWAN')),
- (28,32,circ('V23',63.42,.5,975,545,355,365,440,capt='PHILIPPINES',rush=1.25)),
+ (24,28,circ('V23',90.9,.8,975,486,320,385,480,capt='TAIWAN')),
+ (28,32,circ('V23',63.42,.5,975,545,355,405,480,capt='PHILIPPINES',rush=1.25)),
  (32,40,s_hero),
  (40,42,photo('L1',860,800,1.13,1.28,'red',fl=.2)),(42,44,V('V23',[71.8,72.05],'mono',hold=1.,z0=1.08,z1=1.2,g=.8)),
  (44,45.5,V('V23',[105.15],'red',hold=2.,z0=1.12,z1=1.28,cx=1130,cy=560)),(45.5,46.5,V('V23',[109.95],'red',hold=2.,z0=1.25,z1=1.38,cx=820,cy=430)),(46.5,48,photo('L2',900,700,1.10,1.25,'red')),
  (48,52,s_flyers),
  (52,54,V('V23',[72.3,70.26],'mono',hold=1.,g=.8,tx=big('No.16','DJANEMAG ASIA TOP50 2023',470,RED,b0=52,subsz=38,k0=.45),fl=.2)),(54,56,photo('L4',1500,900,.80,.88,'mono',g=.8,tx=big('No.16','DJANEMAG ASIA TOP50 2023',470,RED,b0=52,subsz=38,k0=.45))),
- (56,60,seq([photo('L1',700,740,1.75,1.9,'red',sl=160),V('V23',[71.5],'red',hold=1.,g=.8),photo('L2',840,740,1.5,1.62,'red'),V('V29',28.0,'red'),photo('L3',600,1060,1.75,1.88,'red'),V('V23',[73.75],'red',hold=1.,g=.8),V('V29',15.4,'red',sl=160),V('V23',[74.3],'red',hold=1.,g=.8)],.5)),
+ (56,60,seq([photo('L1',700,740,1.75,1.9,'red',sl=160),V('V23',[71.5],'red',hold=1.,g=.5),photo('L2',840,740,1.5,1.62,'red'),V('V29',28.0,'red'),photo('L3',600,1060,1.75,1.88,'red'),V('V23',[73.75],'red',hold=1.,g=.5),V('V29',15.4,'red',sl=160),V('V23',[74.3],'red',hold=1.,g=.5)],.5)),
  (60,62,V('V29',19.3,'red',1.05,1.0,1.7,cy=590,sh=12,tx=rushlight)),(62,64,s_void),
  (64,72,s_drop),(72,76,s_star('A13','full',[RED,RED,WHITE*.5],1,bgc=('V29',13.6))),(76,80,s_star('A10','full',[PINK,RED,WHITE*.5],-1,bgc=('V23',86.2))),
  (80,84,s_trip(('L1','L2','L3'),('full','full','full'),(.52,.5,.45))),
  (84,86,V('V23',[110.6,110.75,110.95,111.17],'club',hold=.5,z0=1.05,z1=1.2,tx=word('BIGROOM TECHNO',y=.53),fl=.3)),(86,88,photo('L1',860,800,1.10,1.22,'full')),
  (88,90,photo('L3',634,366,1.56,1.66,'full',y1=470,tx=word('HARD TECHNO',y=.82))),(90,92,photo('L2',900,760,1.12,1.25,'full',rot=3)),
- (92,95,s_star('A05','full',[RED,RED,WHITE*.5],1,1500,45,bgc=('V29',27.6),tx=word('HARDSTYLE',y=.84),logo=False)),(95,96,V('V23',[71.5],'full',hold=1.,g=.85)),
+ (92,95,s_star('A05','full',[RED,RED,WHITE*.5],1,1500,45,bgc=('V29',27.6),tx=word('HARDSTYLE',y=.84),logo=False)),(95,96,V('V23',[109.95],'full',hold=2.,z0=1.25,z1=1.36,cx=820,cy=430)),
  *[(96+2*i,98+2*i,s_letter(i)) for i in range(5)],(106,110,s_mask),(110,112,s_breath),
  (112,116,s_burst),(116,118,s_clones('A09',[PINK,RED],'pink')),(118,119,photo('L1',730,740,1.42,1.52,'full')),(119,120,photo('L3',620,1040,1.6,1.70,'full')),
  (120,122,s_clones('A13',[RED,RED],'red')),(122,124,s_spin),
