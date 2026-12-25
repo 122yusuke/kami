@@ -1,4 +1,19 @@
-# PEACH — OPEN YOUR EYES（クラブ用オープニングムービー）
+# PEACH — THE GROOVE（クラブ用オープニングムービー）
+
+60秒 / 1920×1080 / 60fps / 128 BPM・32小節。画面全体を1本のレコードの溝として描き、線の太さだけで本人とロゴを浮かび上がらせます。
+溝の揺れは、流れている音楽の波形そのものです。**素材は公式写真とロゴだけで、ビデオ映像（アニメ・実写とも）は使っていません。**
+
+```bash
+python3 groove/music.py work/groove.wav                              # 音楽（すべて合成、声なし）
+python3 groove/groove.py work work/groove.wav out.mp4                # 本編（--from / --to で分割可）
+python3 groove/groove.py work work/groove.wav s.jpg --size 640x360 --sheet 5,20,31,43,54   # 静止画で確認
+```
+
+`work/` の切り抜き写真・ロゴ・書体は、下の旧版の `build.sh` が用意するものと同じです。
+
+---
+
+# 旧版：OPEN YOUR EYES（不採用。実写クリップを使用）
 
 60秒 / 1920×1080 / 60fps / 150 BPM。DJ PEACH のプレスキットだけを素材に、映像も音楽もコードから生成します。
 
