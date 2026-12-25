@@ -74,3 +74,18 @@ Three 60-second openings, each its own world. Stills and the logo only: no video
     python3 trio/paper.py work paper.mp4                       # --from / --to render a part, --sheet 1,2,3 a contact sheet
 
 `work` is the assets folder that `build.sh` prepares. `sea.py` and `blossom.py` are slow on a CPU: render parts side by side with `LP_NUM_THREADS=1`.
+
+## Three glossier films (`glam/`)
+
+The photographs lead, large and lit. Again stills and the logo only.
+
+| film | look | music |
+|---|---|---|
+| `gold.py` LIQUID GOLD | molten rose gold pours, sets into the name and uncovers her | 124 BPM deep house |
+| `neon.py` NEON | bent glass tubes draw a peach, then her, and their light finds the photograph | 132 BPM electro |
+| `cover.py` COVER STAR | a fashion magazine called PEACH opens, turns its pages and comes to life | 136 BPM speed garage |
+
+    python3 glam/music.py gold work/g_gold.wav
+    python3 glam/gold.py work gold.mp4
+
+`cover.py` also needs `PlayBlackIt.ttf` in `work/fonts`: Playfair Display Black Italic (SIL Open Font License, npm `@fontsource/playfair-display`, converted from woff2 with fontTools).
