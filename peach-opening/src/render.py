@@ -398,8 +398,8 @@ SHOTS=[(0,8,s_horizon),(8,12,s_sun),(12,16,s_macro(0,'THAILAND')),(16,20,s_macro
  (128,136,s_final)]
 # ------------------------------------------------------------ finishing
 @njit(fastmath=True,cache=True)
-def _finish(im,G,gx,gy,vig,v,f,gr):
-    h,w,_=im.shape; o=np.empty((h,w,3),np.uint8); F=(f,f*(.10+.85*f),f*(.14+.81*f)); q=1-.6*f
+def _finish(im,G,gx,gy,vig,v,f,gr,F):
+    h,w,_=im.shape; o=np.empty((h,w,3),np.uint8); q=1-.6*f
     for j in range(h):
         for i in range(w):
             k=(1-(1-vig[j,i])*v)*q; r=im[j,i,0]*k+F[0]; g=im[j,i,1]*k+F[1]; b=im[j,i,2]*k+F[2]
@@ -416,7 +416,12 @@ def frame(n):
     im=rgbsplit(im,p.get('split',0)); sm=np.maximum(cv2.resize(im,(480,270),interpolation=cv2.INTER_AREA)-.55,0)
     t=cv2.resize(cv2.GaussianBlur(cv2.resize(sm,(120,68),interpolation=cv2.INTER_AREA),(0,0),5),(480,270),interpolation=cv2.INTER_CUBIC); g=(cv2.GaussianBlur(sm,(0,0),5)*.55+t*.75)*p.get('bloom',.6)
     im+=cv2.resize(g,(PW,PH)); r=np.random.default_rng(n); x,y=r.integers(0,64,2)
-    return _finish(im,GRAIN[n%2],x,y,VIG,p.get('vig',1.),min(float(p.get('flash',0)),1.),p.get('grain',1.))
+    f=min(float(p.get('flash',0)),1.); F=(f*(.25+.7*f),f*(.45+.5*f),f) if p.get('cold') else (f,f*(.10+.85*f),f*(.14+.81*f))      # colour of the flash
+    return _finish(im,GRAIN[n%2],x,y,VIG,p.get('vig',1.),f,p.get('grain',1.),F)
+def encode(a,b,out):
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{PW}x{PH}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','veryfast','-crf','15','-threads','2','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-g','60',out],stdin=subprocess.PIPE)
+    for n in range(a,b): p.stdin.write(frame(n).tobytes())
+    p.stdin.close(); sys.exit(p.wait())
 if __name__=='__main__':
     m=sys.argv[2]
     if m=='still':
@@ -425,7 +430,4 @@ if __name__=='__main__':
         while len(fs)%3: fs.append(fs[0]*0)
         cv2.imwrite(sys.argv[3],cv2.cvtColor(np.vstack([np.hstack(fs[i:i+3]) for i in range(0,len(fs),3)]),cv2.COLOR_RGB2BGR))
     else:
-        a,b=int(sys.argv[3]),int(sys.argv[4])
-        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{PW}x{PH}','-r',str(FPS),'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv','-c:v','libx264','-preset','veryfast','-crf','15','-threads','2','-pix_fmt','yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-g','60',sys.argv[5]],stdin=subprocess.PIPE)
-        for n in range(a,b): p.stdin.write(frame(n).tobytes())
-        p.stdin.close(); sys.exit(p.wait())
+        encode(int(sys.argv[3]),int(sys.argv[4]),sys.argv[5])
