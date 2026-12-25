@@ -100,13 +100,11 @@ def c_country(i):
     who,name,c1,c2,c3=CC[i]; sd=1 if i%2==0 else -1
     def one(b,l,n,j):
         w_,nm,a1,a2,a3=CC[j]; s_=1 if j%2==0 else -1; im=dotbg(a1,a1*.55+a2*.45,23,j%2==1); m=text(nm,330,900,125,-.04); q=fitw(m,W-110); 
-        for r_ in range(2): stamp(im,m,W/2+(-1)**r_*(60-30*l),H*(.20+.30*r_),a2 if r_!=1 else WHITE,.95,.5,.5,q)
+        for r_ in range(2): stamp(im,m,W/2+(-1)**r_*(60-30*l),H*(.20+.30*r_),a1*.88+WHITE*.12,1.,.5,.5,q)
         im=person(im,w_,1480,W/2+s_*60,70,wob(b,j,1.6),.55+.45*spring(l+.12)); p=np.float32([[q,0,PW/2-m.shape[1]*q/2+(60-30*l)*S],[0,q,H*.82*S-m.shape[0]*q/2]]); a=cv2.warpAffine(m,p,(PW,PH))[...,None]; im=sticker(im,WHITE*a,a,13,PLUM,.2)      # the last row runs in front: the name is always readable
         k=spring(l-.35); return peach(im,W/2-s_*660,H*.50,330*k,wob(b,j,.12),1,1,12) if k>.02 else im
     def f(b,l,n):
-        im=one(b,l,n,i); k=1-ease(l/.45,4)
-        if k>.002 and i:                       # the page is pushed off by the next one
-            pv=one(b,l+2,n,i-1) if S==1 or k>.01 else im; d=int(PW*(1-k)); o=np.empty_like(im); o[:,:PW-d]=pv[:,d:]; o[:,PW-d:]=im[:,:d]; im=o
+        im=one(b,l,n,i)          # straight cuts: sliding pages flickered more than 3 times a second
         return im,ff(b,l,6)
     return f
 @functools.lru_cache(24)
@@ -159,7 +157,7 @@ def c_pop(who,C=4,Rr=2):
     return f
 def c_style(b,l,n):
     im=dotbg(MI,MI*.5+YE*.5,23); 
-    for i in range(5): tape(im,'HARDSTYLE',H*(.08+.21*i)+14*np.sin(b*1.57+i),(-1)**i*230,b+.25*ease(b%1,4),(HP,WHITE,YE,WHITE,HP)[i],(WHITE,HP,PLUM,HP,WHITE)[i],168,-5.)
+    for i in range(5): tape(im,'HARDSTYLE',H*(.08+.21*i)+14*np.sin(b*1.57+i),(-1)**i*120,b,(HP,WHITE,YE,WHITE,HP)[i],(WHITE,HP,PLUM,HP,WHITE)[i],168,-5.)
     im=person(im,'A05',1500*(1+.015*punch(b,8)),W/2,50,wob(b,2,1.8),spring(l+.05)); return im,ff(b,l,8)
 def c_rank(s1,s2,sub,who,c1,c2,cb,sd):
     def f(b,l,n):
