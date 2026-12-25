@@ -1,0 +1,14 @@
+numpy
+scipy
+numba
+pillow
+moderngl
+fonttools
+brotli
+mapbox_earcut
+shapely
+pymupdf
+rembg
+pymatting
+piper-tts
+faster-whisper
