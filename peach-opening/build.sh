@@ -3,9 +3,8 @@
 set -e; K="$1"; W="$2"; D=$(cd "$(dirname "$0")"; pwd); mkdir -p "$W"/{fr,mat,seg} "$D/output"; export RS="${RS:-2}"
 x(){ mkdir -p "$W/fr/$1"; ffmpeg -v error -y -ss $3 -t $4 -i "$2" -map 0:v -q:v 2 -start_number $5 -vf scale=1920:1080 "$W/fr/$1/%05d.jpg"; }
 VJ="$K/VJ_PEACH"; A="$VJ/Intro映像/INTRO①_PEACH.mp4"; E="$VJ/PEACH_VJ映像⑤.mov"
-x V27 "$VJ/PEACH_VJ映像③.MP4" 0 11 0
-x V23 "$A" 38 8 912; x V23 "$A" 60 15 1440; x V23 "$A" 86 10 2064; x V23 "$A" 105 7 2520
-x V29 "$E" 7 11 210; x V29 "$E" 18.5 2.5 555; x V29 "$E" 24 6 720
+x V23 "$A" 69 6 1656; x V23 "$A" 86 10 2064; x V23 "$A" 105 7 2520
+x V29 "$E" 24 6 720
 python3 "$D/src/prep.py" live "$W" "$K/Profile_PEACH/PEACH_Profile.pdf"
 P="$K/Artist pic_PEACH"; m(){ [ -f "$W/mat/$1.png" ] || python3 "$D/src/matte.py" "$2" "$W/mat/$1.png"; }
 m A13 "$P/PEACH_pic③.jpeg"; m A10 "$P/PEACH_pic_NEW.jpeg"; m A09 "$P/OTHER/IMG_2478.JPG"; m A05 "$P/OTHER/DJ PEACHアー写⑤.jpeg"; m A03 "$P/OTHER/DJ PEACHアー写③.jpeg"; m A01 "$P/OTHER/DJ PEACHアー写①.jpeg"; m L2x "$W/live/L2.jpg"

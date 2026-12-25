@@ -12,7 +12,7 @@ cv2.setNumThreads(1)
 HERE=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); WORK=sys.argv[1]
 S=float(os.environ.get('RS','2')); W,H,FPS,FPB=1920,1080,60,24; PW,PH=int(W*S),int(H*S); TOTAL=34*4*FPB
 RED=np.array([.93,.02,.10],np.float32); PINK=np.array([1.,.16,.46],np.float32); WHITE=np.array([1,1,1],np.float32); BLACK=WHITE*0
-CF={'V23':24,'V27':25,'V29':30}
+CF={'V23':24,'V29':30}
 SDF,SS=chrome.load_sdf(HERE+'/assets/peach_logo.png')
 clamp=lambda x,a=0.,b=1.: max(a,min(b,x))
 def ease(x,p=4): return 1-(1-clamp(x))**p
@@ -21,8 +21,6 @@ def punch(b,k=6.): return float(np.exp(-(b%1)*k))             # beat envelope
 yy,xx=np.mgrid[0:PH,0:PW].astype(np.float32)/np.float32(S); NX=(xx-W/2)/H; NY=(yy-H/2)/H
 VIG=(1-.62*np.clip((NX**2*.75+NY**2*1.25),0,1)).astype(np.float32)
 _r=np.random.default_rng(3); GRAIN=[(lambda g:g/g.std())(cv2.GaussianBlur(_r.standard_normal((PH+64,PW+64)).astype(np.float32),(0,0),.45*S+.2)) for _ in range(2)]
-_f=lambda n:np.clip(np.minimum(np.minimum(np.arange(n),n-1-np.arange(n))/150,1),0,1)
-FEATH=np.minimum(_f(1080)[:,None],_f(1920)[None])[...,None]
 BGR=lambda x:np.asarray(x,np.float32)
 def _fbm():
     o=np.zeros((720,1920),np.float32)
@@ -41,9 +39,6 @@ def clip(c,t): return _jpg(c,int(t*CF[c]+1e-3))
 def still(n):
     im=cv2.cvtColor(cv2.imread(f'{WORK}/live/{n}.jpg'),cv2.COLOR_BGR2RGB); im=cv2.resize(im,None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4)
     b=cv2.GaussianBlur(im,(0,0),2.2); return cv2.addWeighted(im,1.35,b,-.35,0)
-@functools.lru_cache(1)
-def portrait():
-    a=np.array(Image.open(f'{WORK}/hi/A13.png'))[:2600]; k=np.clip((a[...,3:].astype(np.float32)/255-.25)/.75,0,1); return (a[...,:3]*k).astype(np.uint8)
 def cam(im,z=1.,cx=W/2,cy=H/2,rot=0.,dx=0.,dy=0.,edge=cv2.BORDER_REFLECT_101):
     """put source point (cx,cy) at screen centre+(dx,dy), scaled by z"""
     M=cv2.getRotationMatrix2D((cx,cy),rot,z*S); M[0,2]+=PW/2-cx+dx*S; M[1,2]+=PH/2-cy+dy*S
@@ -205,23 +200,38 @@ def s_horizon(b,l,n):
     im=horizon(.10+.10*np.sin(l*.35),I,.42)*(.55+.9*haze(l,1,40))+sparks(b*.4,[RED,(1,.4,.4)],120,.5*smooth(l/4))
     stamp(im,text('FROM JAPAN',34,600,125,.68),W/2,H/2+12,WHITE,smooth((l-2.2)/1.2)*(1-smooth((l-7)/.9)),s=1+.012*l)
     return im,fx(bloom=.9)
-EYE=(1682,952.)                       # her eye in the 2880x4320 portrait
-def eyecam(z,x=EYE[0],y=EYE[1],dx=0,dy=0): return cam(portrait(),z,x,y,dx=dx,dy=dy)
-def s_wake(b,l,n):
-    """her real eyes: a blade of light crosses the dark"""
-    u=l/n; im=duo(eyecam(1.05+.12*u,1390,985),L_RED,False)*1.05; x=-1.25+2.5*u; k=np.exp(-((NX+NY*.5-x)*2.7)**2)[...,None]
-    im=im*(k*(.95+.25*punch(l*.25,3))+.035*smooth(u*2)); return im*np.clip(1.25-abs(NY)*2.1,0,1)[...,None],fx(bloom=.55)
-def s_eye(b,l,n):
-    u=l/n; z=1.75*(1+.22*u)*np.exp(1.06*smooth((l-2.7)/1.3)**2)*(1+.05*punch(l*.25,14))
-    im=duo(eyecam(z),L_RED,False)*dim(1.35,1.0)*1.1; cap(im,'THAILAND',l,n); return im,fx(split=14*np.exp(-l*5),bloom=.6,flash=.20*np.exp(-l*6),zb=.05*smooth((l-3)/1))
-def circ(c,t0,sp,cx,cy,r,R0=290,R1=390,grade='red',capt=None,rush=0.):
+def s_sun(b,l,n):
+    """a red sun comes up behind her silhouette"""
+    u=l/n; y=.42-.52*ease(u*1.15,2); d=np.sqrt(NX**2+(NY-y)**2); R=.36+.02*punch(l*.25,6)
+    im=((np.clip((R-d)*H*S/3,0,1)*(.95-.55*np.clip((NY-y)/R,0,1))+np.exp(-np.maximum(d-R,0)*7)*.30)*(.25+.75*smooth(u*2.5)))[...,None]*RED*(.75+.6*haze(b,1,50))
+    c,a=place('A10','red',1500*(1.04-.04*u),W/2+10,95-15*u); im=over(im,c*.035,a)+rim(a,np.array([1,.20,.22],np.float32),-7,4,8,1.0*smooth(u*2))+rim(a,np.array([1,.20,.22],np.float32),7,4,8,1.0*smooth(u*2))
+    return im+sparks(b*.4,[RED,(1,.4,.4)],160,.7*smooth(u*2)),fx(bloom=.6)
+@functools.lru_cache(1)
+def hisdf():
+    """finer distance field for the macro shots, and the centre of every letter (unit = logo height)"""
+    d,h=chrome.load_sdf(HERE+'/assets/peach_logo.png',h=900,pad=225,sig=4.)
+    n,_,st,_=cv2.connectedComponentsWithStats((d<0).astype(np.uint8)); k=sorted([st[i] for i in range(1,n) if st[i,4]>9000],key=lambda q:q[0]); return d,h,[((q[0]+q[2]/2)-d.shape[1]/2)/h for q in k]
+def macro(tx,ty,rx,ry,dist,L,rz=0.,warm=1.,q=1.25):
+    """camera on a point (tx,ty) of the chrome logo"""
+    d,h,_=hisdf(); cb,sb,ca,sa,cc,sc=np.cos(rx),np.sin(rx),np.cos(ry),np.sin(ry),np.cos(rz),np.sin(rz)
+    x,y,z=tx,ty,-chrome.DEPTH; x,z=ca*x+sa*z,-sa*x+ca*z; y,z=cb*y-sb*z,sb*y+cb*z; x,y=cc*x-sc*y,sc*x+cc*y; D=dist-z; f=1.6      # object -> world, then keep that point centred
+    o=chrome.render(d,h,rx,ry,D,-x/(dist)*f,-y/(dist)*f,L,warm,rz,W=PW,H=PH,q=q*(1. if S==1 else .8),foc=f); return o[...,:3],o[...,3:]
+MAC=[dict(o=(-.10,-.10),d=(.16,.10),rx=(-.30,-.16),ry=(.62,.34),rz=(-.10,-.03),z=(1.55,1.95)),dict(o=(.10,.12),d=(-.18,-.12),rx=(.36,.20),ry=(-.55,-.30),rz=(.08,.02),z=(1.50,1.90)),
+     dict(o=(0,.16),d=(0,-.18),rx=(-.52,-.22),ry=(.20,-.12),rz=(0,0),z=(1.70,2.0)),dict(o=(-.14,0),d=(.14,.02),rx=(.10,.22),ry=(.78,.42),rz=(.12,.03),z=(1.50,1.95)),dict(o=(.05,.0),d=(-.05,-.0),rx=(.24,0),ry=(-.52,0),rz=(-.06,0),z=(1.75,1.95))]
+def s_macro(i,capt,rush=0.):
+    """one letter, one country: a light crawls over the chrome"""
+    m=MAC[i]
     def f(b,l,n):
-        u=l/n; t=t0+l*.4*sp; x,y,rr=[(np.interp(t,v[0],v[1]) if isinstance(v,tuple) else v) for v in(cx,cy,r)]
-        z=max((R0+(R1-R0)*u+26*punch(l*.25,14)),1)/rr*np.exp(rush*smooth((l-n+1.4)/1.4)**2)
-        src=clip(c,t); src=(src*FEATH).astype(np.uint8) if z<1.1 else src
-        im=GR[grade](cam(src,z,x,y,edge=cv2.BORDER_CONSTANT))*dim(); im*=1-.8*np.exp(-((NY-.415)/.055)**2-(NX/.34)**2)[...,None]; cap(im,capt,l,n)
-        return im,fx(split=14*np.exp(-l*5),bloom=.7,flash=.20*np.exp(-l*6),zb=(.10 if rush else 0)*smooth((l-n+1)/1))
+        u=l/n; k=smooth(u); g=lambda v:v[0]+(v[1]-v[0])*(.75*u+.25*k); x0=hisdf()[2][i]; q=smooth((l-n+1.3)/1.3)**2*rush
+        c,a=macro(x0+(m['o'][0]+m['d'][0]*u)*(1-q),(m['o'][1]+m['d'][1]*u)*(1-q)-.33*q,g(m['rx']),g(m['ry']),g(m['z'])*(1-.03*punch(b,9))*(1-.90*q),-2.0+4.0*u+.5*i,g(m['rz']))
+        I=.62+.38*punch(b,4); im=glow(0,.05,.75,RED,.10+.10*punch(b,4))*(.4+1.1*haze(b,1,60)); im=over(im,c*I,a)*dim(1.30,.80)+sparks(b*.4+i,[RED,(1,.5,.45)],90,.8)
+        im*=1-.80*np.exp(-((NY-.415)/.06)**2-(NX/.40)**2)[...,None]; cap(im,capt,l,n); im+=glow(.15,-.02,.12+.6*q,RED,1.1*q)*(.6+.7*haze(b,1,60)) if rush else 0
+        return im,fx(split=12*np.exp(-l*5),bloom=.75,flash=.18*np.exp(-l*6),zb=.05*np.exp(-l*6)+(.10*smooth((l-n+1)/1) if rush else 0))
     return f
+def s_race(b,l,n):
+    """flat out along the logo, from P to H, into the light"""
+    u=l/n; c_=hisdf()[2]; x=c_[0]-.5+(c_[4]-c_[0]+.6)*u**1.7; c,a=macro(x,.05*np.sin(b*3),.10,.95-.25*u,1.45-.25*u,-1.2+5*u,-.12+.1*u)
+    im=over(glow(0,0,.8,RED,.22)*(.4+1.1*haze(b,1,300)),c,a); v=u**1.5; im=cv2.blur(im,(int(1+2*int(40*v*S)),1)); rushlight(im,b,l,n); return im,fx(split=16*u,shake=5+16*u,bloom=.8,zb=.05+.10*u)
 def s_hero(b,l,n):
     u=l/n; im=glow(.42,-.06,.44,RED,.42+.75*smooth(u*1.4)+.18*punch(b))*(.45+1.0*haze(b,1,70)); im+=beams(b*.7,[RED],7,g=.22*smooth(u*2),wd=.03)
     c,a=place('A13','red',1500+70*u,W*.735,70-20*u); sw=np.exp(-((NX+NY*.35-(.05+1.05*smooth(u*1.15)))*2.6)**2)[...,None]
@@ -334,8 +344,9 @@ def s_mask(b,l,n):
     a=np.clip(cv2.warpAffine(m,np.float32([[s,0,PW/2-m.shape[1]*s*.5],[0,s,PH/2-m.shape[0]*s*.47]]),(PW,PH)),0,1)
     e=soft(a,24)[...,None]; a=a[...,None]; return im*a+(1-a)*e*RED*.55,fx(split=10*punch(b,6),shake=8*punch(b,8),bloom=.7,flash=.25*np.exp(-l*7),zb=.10*smooth((l-3)/1))
 def s_breath(b,l,n):
-    u=l/n; k=np.exp(-((NX*.6+NY-(-.35+.55*u))*3.0)**2)[...,None]; im=duo(eyecam(1.35+.10*u,1500,1010),L_RED,False)*(.10+.75*k)
-    return im*dim(1.3,1.1),fx(bloom=.6)
+    """silence: the raised arm as a silhouette, the same pose the climax lights up"""
+    u=l/n; im=glow(-.06,-.05,.55,RED,.30+.65*smooth(u))*(.35+1.1*haze(b,1,50)); c,a=place('L2x','red',1330*(1.0+.03*u),W/2+30,30)
+    return over(im,c*.05,a)+rim(a,np.array([1,.16,.2],np.float32),-6,3,7,.5+.5*u)+rim(a,np.array([1,.16,.2],np.float32),6,3,7,.3+.4*u),fx(bloom=.6)
 def s_burst(b,l,n):
     """hands up in front of the logo, confetti everywhere"""
     p=punch(b,5); k=ease(l/.5,5); im=stage(b,[PINK,RED,WHITE*.6],1.6,2,sp=0); c,a=logo3d(rx=.08,ry=.10*np.sin(l),dist=4.6+1.2*(1-k)*-1-.25*p,cy=.02,L=-1.+l*1.1,q=1.25,warm=.25); im=over(im,c,a,1.,1.05)
@@ -367,19 +378,15 @@ def seq(items,step):
     def f(b,l,n): i=min(int(l/step),len(items)-1); return items[i](b,l-i*step,step)
     return f
 V=foot
-SHOTS=[(0,8,s_horizon),(8,12,s_wake),(12,16,s_eye),
- (16,20,circ('V23',40.2,1,972,557,241,capt='SINGAPORE')),
- (20,24,circ('V27',.10,.62,([0,.5,1,1.4],[941,898,867,860]),([0,.5,1,1.4],[483,446,483,470]),([0,.5,1,1.4],[359,433,600,760]),capt='HONG KONG')),
- (24,28,circ('V23',90.9,.8,975,486,320,385,480,capt='TAIWAN')),
- (28,32,circ('V23',63.42,.5,975,545,355,405,480,capt='PHILIPPINES',rush=1.25)),
+SHOTS=[(0,8,s_horizon),(8,12,s_sun),(12,16,s_macro(0,'THAILAND')),(16,20,s_macro(1,'SINGAPORE')),(20,24,s_macro(2,'HONG KONG')),(24,28,s_macro(3,'TAIWAN')),(28,32,s_macro(4,'PHILIPPINES',1.)),
  (32,40,s_hero),
  (40,42,photo('L1',860,800,1.13,1.28,'red',fl=.2)),(42,44,V('V23',[71.8,72.05],'mono',hold=1.,z0=1.08,z1=1.2,g=.8)),
  (44,45.5,V('V23',[105.15],'red',hold=2.,z0=1.12,z1=1.28,cx=1130,cy=560)),(45.5,46.5,V('V23',[109.95],'red',hold=2.,z0=1.25,z1=1.38,cx=820,cy=430)),(46.5,48,photo('L2',900,700,1.10,1.25,'red')),
  (48,52,s_flyers),
  (52,54,V('V23',[72.3,70.26],'mono',hold=1.,g=.8,tx=big('No.16','DJANEMAG ASIA TOP50 2023',470,RED,b0=52,subsz=38,k0=.45),fl=.2)),(54,56,photo('L4',1500,900,.80,.88,'mono',g=.8,tx=big('No.16','DJANEMAG ASIA TOP50 2023',470,RED,b0=52,subsz=38,k0=.45))),
- (56,60,seq([photo('L1',700,740,1.75,1.9,'red',sl=160),V('V23',[71.5],'red',hold=1.,g=.5),photo('L2',840,740,1.5,1.62,'red'),V('V29',28.0,'red'),photo('L3',600,1060,1.75,1.88,'red'),V('V23',[73.75],'red',hold=1.,g=.5),V('V29',15.4,'red',sl=160),V('V23',[74.3],'red',hold=1.,g=.5)],.5)),
- (60,62,V('V29',19.3,'red',1.05,1.0,1.7,cy=590,sh=12,tx=rushlight)),(62,64,s_void),
- (64,72,s_drop),(72,76,s_star('A13','full',[RED,RED,WHITE*.5],1,bgc=('V29',13.6))),(76,80,s_star('A10','full',[PINK,RED,WHITE*.5],-1,bgc=('V23',86.2))),
+ (56,60,seq([photo('L1',700,740,1.75,1.9,'red',sl=160),V('V23',[71.5],'red',hold=1.,g=.5),photo('L2',840,740,1.5,1.62,'red'),V('V23',[110.6],'red',hold=1.),photo('L3',600,1060,1.75,1.88,'red'),V('V23',[73.75],'red',hold=1.,g=.5),photo('L4',1500,900,.95,1.02,'red',sl=160),V('V23',[74.3],'red',hold=1.,g=.5)],.5)),
+ (60,62,s_race),(62,64,s_void),
+ (64,72,s_drop),(72,76,s_star('A13','full',[RED,RED,WHITE*.5],1,bgc=('V29',27.6))),(76,80,s_star('A10','full',[PINK,RED,WHITE*.5],-1,bgc=('V23',86.2))),
  (80,84,s_trip(('L1','L2','L3'),('full','full','full'),(.52,.5,.45))),
  (84,86,V('V23',[110.6,110.75,110.95,111.17],'club',hold=.5,z0=1.05,z1=1.2,tx=word('BIGROOM TECHNO',y=.53),fl=.3)),(86,88,photo('L1',860,800,1.10,1.22,'full')),
  (88,90,photo('L3',634,366,1.56,1.66,'full',y1=470,tx=word('HARD TECHNO',y=.82))),(90,92,photo('L2',900,760,1.12,1.25,'full',rot=3)),

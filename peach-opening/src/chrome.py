@@ -2,13 +2,13 @@
 render(rx,ry,dist,cx,cy,light,W,H) -> premultiplied RGB float32 (linear-ish), alpha"""
 import numpy as np, cv2
 from numba import njit, prange
-def load_sdf(path,h=360,pad=90):
+def load_sdf(path,h=360,pad=90,sig=.8):
     a=255-cv2.imread(path,0); ys,xs=np.where(a>127); a=a[ys.min():ys.max()+1,xs.min():xs.max()+1]
     k=4; w=int(a.shape[1]*h*k/a.shape[0]); a=cv2.resize(a,(w,h*k),interpolation=cv2.INTER_AREA)
     a=cv2.copyMakeBorder(a,pad*k,pad*k,pad*k,pad*k,cv2.BORDER_CONSTANT,value=0); m=(a>127).astype(np.uint8)
     d=cv2.distanceTransform(1-m,cv2.DIST_L2,5)-cv2.distanceTransform(m,cv2.DIST_L2,5)
     d=cv2.resize(d,None,fx=1/k,fy=1/k,interpolation=cv2.INTER_AREA)/k/h      # unit = logo height
-    return cv2.GaussianBlur(d,(0,0),.8).astype(np.float32),h
+    return cv2.GaussianBlur(d,(0,0),sig).astype(np.float32),h
 @njit(fastmath=True,cache=True)
 def samp(D,s,x,y):
     H,W=D.shape; u=x*s+W*.5-.5; v=y*s+H*.5-.5; ex=0.
@@ -59,7 +59,7 @@ def march(D,s,W,H,rx,ry,rz,dist,cx,cy,L,warm,foc,out):
                 t0=max(t0,a); t1=min(t1,b)
             if t0>=t1: continue
             t=t0; hit=False
-            for k in range(90):
+            for k in range(160):
                 d=field(D,s,px+vx*t,py+vy*t,pz+vz*t)
                 if d<.0012: hit=True; break
                 t+=d*.85
