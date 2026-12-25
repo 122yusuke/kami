@@ -8,7 +8,7 @@ import numpy as np, cv2
 import render as R
 from numba import njit
 from render import *
-K=len(sys.argv)>2 and sys.argv[2] or 'A'; R.FPB={'A':23,'B':26,'C':24}[K]
+K=len(sys.argv)>2 and sys.argv[2] or 'A'; R.FPB={'A':23,'B':26,'C':24,'D':25,'E':24,'F':27}[K]
 INK=np.array([.018,.018,.022],np.float32); PAPER=np.array([.925,.915,.90],np.float32)
 @njit(fastmath=True,cache=True)
 def mixc(im,m,c):
@@ -87,7 +87,7 @@ def outline(s,sz,wt=900,th=4):
 def fitw(m,w): return w*S/m.shape[1]
 def run():
     import importlib
-    P=importlib.import_module({'A':'pat_a','B':'pat_b','C':'pat_c'}[K]); R.SHOTS=P.SHOTS; assert P.SHOTS[0][0]==0 and P.SHOTS[-1][1]==96 and all(a[1]==b[0] for a,b in zip(P.SHOTS,P.SHOTS[1:]))
+    P=importlib.import_module('pat_'+K.lower()); R.SHOTS=P.SHOTS; assert P.SHOTS[0][0]==0 and P.SHOTS[-1][1]==96 and all(a[1]==b[0] for a,b in zip(P.SHOTS,P.SHOTS[1:]))
     m,a=sys.argv[3],sys.argv[4:]
     if m=='still':
         fs=[cv2.resize(frame(int(round(float(b)*R.FPB))),(640,360),interpolation=cv2.INTER_AREA) for b in a[1:]]

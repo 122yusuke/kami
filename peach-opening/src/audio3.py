@@ -1,10 +1,11 @@
-"""Soundtracks for the three alternative openings (24 bars each, synthesised from scratch, no samples).
-python3 src/audio3.py A|B|C OUT.wav      A hard techno 156.5 BPM   B big room 138.5 BPM   C hardstyle 150 BPM
+"""Soundtracks for the alternative openings (24 bars each, synthesised from scratch, no samples).
+python3 src/audio3.py A|B|C|D|E|F OUT.wav      A hard techno 156.5 BPM   B big room 138.5 BPM   C hardstyle 150 BPM
+                                          D melodic techno 144   E cyber rave 150   F Japanese big room 133.3
 bars: 0 intro, 4 build, 7.5 void, 8 drop, 16 break, 18 climax, 22 last hit"""
 import sys
 import numpy as np
 import synth
-V=sys.argv[1]; synth.setup(3600/{'A':23,'B':26,'C':24}[V],24)      # 60 fps * 60 s / frames per beat
+V=sys.argv[1]; synth.setup(3600/{'A':23,'B':26,'C':24,'D':25,'E':24,'F':27}[V],24)      # 60 fps * 60 s / frames per beat
 from synth import *
 bt=lambda bar,beat=0: bar*BAR+beat*B
 Dr,Bs,Mu,Fx=(Bus() for _ in range(4)); kt=[]
@@ -91,7 +92,7 @@ elif V=='B':                                   # ---------------- big room: wide
         clp(b,1); clp(b,3)
     roll(bt(17),bt(18),B/4,.15,.5); rise(bt(16),bt(18),.55)
     LAST=(33,45,57,64,69,76); rumble=.34
-else:                                          # ---------------- hardstyle: pitched kicks, reverse bass, a bright hook (E major)
+elif V=='C':                                   # ---------------- hardstyle: pitched kicks, reverse bass, a bright hook (E major)
     def hk(m,d=.37):
         t=T(d); f=hz(m)*(1+5*np.exp(-t/.012)+.9*np.exp(-t/.05)); p=2*np.pi*np.cumsum(f)/SR; x=np.tanh(9*np.sin(p)*(.55+.45*np.exp(-t/.12)))
         x=.75*flt(x,1500)+.55*flt(np.tanh(4*flt(x,[250,2600],'band')),3500); x+=.5*flt(rng.standard_normal(len(t)),2500,'high')*np.exp(-t/.004); return x*np.clip((d-t)/.04,0,1)
@@ -133,6 +134,100 @@ else:                                          # ---------------- hardstyle: pit
         for q in range(4): clp(b,q,.3)
     roll(bt(17),bt(18),B/4,.15,.5); rise(bt(16),bt(18),.5)
     LAST=(40,52,59,64,68,76); rumble=.18
+else:                                          # ---------------- D, E, F: shared frame, three different bands
+    def fm(m,d,idx,ratio,t60): t=T(d); return np.sin(2*np.pi*hz(m)*t+idx*np.exp(-t/(t60*.4))*np.sin(2*np.pi*hz(m)*ratio*t))*np.exp(-t/t60)
+    def drums(b,fill,k,open_=.34,clap_=.42,shuf=.15):
+        for q in range(4):
+            Dr.add(k,bt(b,q),1.); kt.append(bt(b,q)); Dr.add(hat(.085),bt(b,q+.5),open_)
+            for s in(.25,.75): Dr.add(hat(.016),bt(b,q+s),shuf,pan=.4*(-1)**q)
+            if q%2: clp(b,q,clap_)
+        if fill: roll(bt(b,2),bt(b+1),B/4,.2,.42)
+    def build(k):
+        for b in range(4,8):
+            for q in range(4 if b<7 else 2): Dr.add(k,bt(b,q),.75); kt.append(bt(b,q)); Dr.add(hat(.05),bt(b,q+.5),.18)
+        roll(bt(5),bt(6),B,.28,.36); roll(bt(6),bt(7),B/2,.32,.42); roll(bt(7),bt(7,2),B/4,.38,.48); rise(bt(4),bt(7,2),.55); void()
+    def glide(notes,g,cut,b0,trans=0,sub=0.,rel=.12,v=7):
+        """legato lead: one voice that slides from note to note. notes = (sixteenth, midi, length)"""
+        for (s,m,l),(p0,pm,pl) in zip(notes,[notes[-1]]+notes[:-1]):
+            d=l*B/4*.99+rel; t=T(d); f=hz(m+trans)*2**(((pm-m)/12)*np.exp(-t/.022))*(1+.004*np.sin(2*np.pi*5.4*t)*np.clip((t-.15)/.2,0,1)); x=np.zeros((len(t),2)); r=np.random.default_rng(s)
+            for k in range(v):
+                a=(k-(v-1)/2)/((v-1)/2); ph=(np.cumsum(f*(1+.011*a))/SR+r.random())%1; x+=(2*ph-1)[:,None]*np.array([1-.6*max(a,0),1+.6*min(a,0)])
+            x=x/v**.5+sub*np.sin(2*np.pi*np.cumsum(f/2)/SR)[:,None]; Mu.add(np.tanh(1.3*flt(x,cut))*env(len(t),.006,.5,.75,rel)[:,None],bt(b0,s/4),g)
+    MB=list(range(8,16))+list(range(18,22)); ci=lambda b:(b-8)%4 if b<16 else (b-18)%4 if b>=18 else b-16
+    if V=='D':                                 # melodic techno, F# minor: glass plucks, deep rolling bass, a voice of silk
+        kk=kick(.40,3.2,.8); kh=flt(kk,170,'high'); kl=flt(kick(drive=2,click=.1),125); drone(46.25,7.5,.18); CH=[(54,61,66,69),(50,57,62,66),(57,61,64,69),(52,59,64,68)]; RT=[30,26,33,28]
+        ARP=(0,2,1,3,2,1,3,0,2,3,1,2,0,3,2,1); HK=[(0,73,6),(6,69,2),(8,71,4),(12,69,4),(16,66,6),(22,69,2),(24,74,8),(32,73,6),(38,71,2),(40,69,4),(44,73,4),(48,71,6),(54,68,2),(56,76,8)]
+        for b in range(0,8): chord(CH[b%4],(BAR if b<7 else 2*B)+.3*(b<7),420*1.32**b,.24+.015*b,bt(b),.4 if b<4 else .05,.3,5,.010,1.,b)
+        for b in range(22):
+            if b==7: rg=8
+            else: rg=16
+            c=CH[ci(b) if b>7 else b%4]
+            for s in range(rg):
+                g=(.05+.022*min(b,6)) if b<8 else .15 if b<16 else .20 if b<18 else .17; Mu.add(fm(c[ARP[s]]+12+12*(s%8==6),.8,1.8+.12*min(b,8),3.0,.26),bt(b,s/4),g*(1.25 if s%3==0 else .8),pan=.65*np.sin(s*1.9))
+        for b in range(2,4): Dr.add(kl,bt(b),.7); Dr.add(kl,bt(b,2),.5)
+        build(kh*.6+kk*.4)
+        for b in MB:
+            c=ci(b); drums(b,b%4==3,kk,.32,.40)
+            for s in range(16):
+                if s%4: t=T(B/4*.95); x=np.tanh(2.2*np.sin(2*np.pi*hz(RT[c]+12*(s in(7,14)))*t)+.7*np.sin(4*np.pi*hz(RT[c])*t)); Bs.add(x*env(len(t),.004,.1,.6,.02),bt(b,s/4),.50 if s%4==2 else .36)
+            chord(CH[c],BAR,2200 if b<12 else 4200,.26,bt(b),.01,.05,7,.012,1.,b)
+        for b0 in(8,12,18): glide(HK,.30 if b0>8 else .26,5200 if b0>8 else 3600,b0,0,.35); 
+        glide(HK,.12,7000,12,12); glide(HK,.15,8000,18,12)
+        for b,c in((16,0),(17,3)): chord(CH[c],BAR+.2,1300 if b==16 else 3200,.42,bt(b),.12,.2,9,.012,1.,b)
+        LAST=(30,42,54,61,66,73); rumble=.40
+    elif V=='E':                               # cyber rave, D minor: sawing reese, neon stabs, a sixteenth engine
+        kk=np.tanh(1.3*kick(.36,6.,1.3)); kh=flt(kk,170,'high'); kl=flt(kick(drive=2,click=.1),125); drone(36.71,7.5,.20); RT=[26,26,22,24]; CH=[(62,65,69,74),(62,65,69,72),(58,62,65,70),(60,64,67,72)]
+        SEQ=[0,12,0,7,12,0,15,12,0,12,10,0,7,12,3,7]; HK=[(0,81,2),(3,81,2),(6,77,2),(8,79,3),(11,77,2),(13,74,3),(16,81,2),(19,81,2),(22,84,2),(24,82,3),(27,81,2),(29,77,3),(32,82,2),(35,82,2),(38,81,2),(40,77,3),(43,74,2),(45,77,3),(48,79,2),(51,79,2),(54,81,2),(56,84,4),(60,86,4)]
+        for b in range(0,8):
+            for s in range(16 if b<7 else 8): Bs.add(acid(hz(38+SEQ[s]),B/4*.95,260*1.38**(b+s/16),2.2),bt(b,s/4),.10+.02*b,pan=.35*np.sin(s*1.3))
+        for b in range(0,4):
+            chord(CH[b%4],BAR,500+250*b,.20,bt(b),.5,.4,5,.010,1.,b); Dr.add(kl,bt(b),.75)
+            for s in(6,14): Mu.add(fm(86,.5,3,2.7,.12),bt(b,s/4),.08,pan=.5*(-1)**s)
+        build(kh*.55+kk*.45); siren(bt(5),bt(7,2),293,1.8,.09)
+        for b in MB:
+            c=ci(b); drums(b,b%4==3,kk,.36,.44,.18); t=T(BAR); f=hz(RT[c]+12); x=sum(((f*k*t+p)%1)*2-1 for k,p in((1,0),(1.009,.3),(.992,.6)))/2; w=.5+.5*np.sin(2*np.pi*t/(B/2)*1.); x=np.tanh(2.4*(flt(x,300)*(1-w)+flt(x,1500)*w)); Bs.add(x*env(len(t),.004,9,1,.02),bt(b),.30)
+            for s in range(16): Bs.add(acid(hz(38+SEQ[s]+(RT[c]-26)),B/4*.9,900+700*np.sin(b*.7+s*.2)**2,2.8),bt(b,s/4),.13,pan=.4*np.sin(s*1.3))
+            for s in(0,3,6,10,13): chord(CH[c],B*.42,5200,.30 if b<12 else .36,bt(b,s/4),.002,.05,7,.016,1.,s)
+        for b0 in(12,18):
+            for s,m,l in HK: d=l*B/4*.95+.05; x=supersaw(hz(m),d,9,.017,seed=s)+.6*supersaw(hz(m-12),d,7,.013,seed=s+50); Mu.add(np.tanh(1.6*flt(x,9000))*env(len(x),.002,.25,.6,.04)[:,None],bt(b0,s/4),.33)
+        for b,c in((16,0),(17,3)):
+            chord(CH[c],BAR+.2,1500 if b==16 else 3600,.40,bt(b),.10,.2,9,.012,1.,b)
+            for s in range(16): Bs.add(acid(hz(38+SEQ[s]),B/4*.95,400*1.5**((b-16)*2+s/8),2.4),bt(b,s/4),.15,pan=.4*np.sin(s*1.3))
+        LAST=(26,38,50,62,69,74); rumble=.48
+    else:                                      # big room in a Japanese scale (A-B-C-E-F): koto, taiko, gold brass
+        kk=kick(.43,4.2); kh=flt(kk,160,'high'); kl=flt(kick(drive=2,click=.1),130); drone(55,7.5,.13); CH=[(57,60,64,69),(53,57,60,65),(52,57,59,64),(53,57,60,64)]; RT=[33,29,28,29]
+        def koto(m,t0,g,pan=0.,d=1.6):
+            n=int(SR/hz(m)); r=np.random.default_rng(int(m*7+t0*3)); L=int(d*SR); y=np.zeros(L); w=flt(r.standard_normal(n),6500); w-=w.mean(); y[:n]=w; k=.4985
+            for i in range(n,L,n): e=min(i+n,L); q=y[i-n:i]; y[i:e]=(k*(q+np.roll(q,1)))[:e-i]
+            y=y/np.abs(y).max()*env(L,.001,.8,.5,.15); Mu.add(y+.4*flt(y,2200,'high'),t0,g,pan)
+        def taiko(t0,g,f=62): t=T(.9); x=np.sin(2*np.pi*np.cumsum(f*(1+.7*np.exp(-t/.03)))/SR)*np.exp(-t/.22)+.35*flt(rng.standard_normal(len(t)),[150,900],'band')*np.exp(-t/.05); Dr.add(np.tanh(2*x),t0,g)
+        KT=[(0,69,0),(3,76,0),(6,77,0),(8,76,0),(11,72,0),(12,71,0),(14,69,0),(16,65,0),(19,72,0),(22,76,0),(24,77,0),(27,76,0),(28,72,0),(30,71,0),(32,64,0),(35,71,0),(38,72,0),(40,76,0),(43,81,0),(44,77,0),(46,76,0),(48,77,0),(51,76,0),(54,72,0),(56,71,0),(59,72,0),(60,71,0),(62,69,0)]
+        LD=[(0,81,4),(4,84,2),(6,83,2),(8,81,4),(12,77,4),(16,76,6),(22,77,2),(24,81,8),(32,83,4),(36,84,2),(38,83,2),(40,76,4),(44,77,4),(48,81,6),(54,83,2),(56,84,4),(60,88,4)]
+        for b in range(0,8):
+            chord(CH[b%4],(BAR+.3 if b<7 else 2*B),380*1.36**b,.20+.02*b,bt(b),.5 if b<4 else .03,.3,5,.009,1.,b)
+            for s,m,_ in KT:
+                if s//16==b%4 and not(b==7 and s%16>7): koto(m,bt(b,(s%16)/4),.42,.35*np.sin(s)); (b>3 and koto(m+12,bt(b,(s%16)/4)+.012,.22,-.35*np.sin(s)))
+        for b in range(2,8):
+            for q,g in((0,.8),(1.5,.45),(2,.65),(3,.4),(3.5,.5)):
+                if not(b==7 and q>1.6): taiko(bt(b,q),g*(.45+.07*b),62 if q in(0,2) else 84)
+        build(kh*.5+kk*.5)
+        for b in MB:
+            c=ci(b); drums(b,b%4==3,kk,.32,.42,.12)
+            for q,g in((.75,.35),(1.75,.3),(2.75,.35),(3.25,.3),(3.75,.4)): taiko(bt(b,q),g,96)
+            for q in range(4): x=supersaw(hz(RT[c]),B*.42,3,.006,seed=q); Bs.add(np.tanh(2*flt(x,700))*env(len(x),.004,.2,.7,.03)[:,None],bt(b,q+.5),.42)
+            chord(CH[c],BAR,3000 if b<12 else 5200,.28,bt(b),.01,.03,7,.013,1.,b)
+            for s,m,_ in KT:
+                if s//16==c: koto(m+12,bt(b,(s%16)/4),.30,.4*np.sin(s),.7)
+        for b0 in(8,12,18):
+            for s,m,l in LD: d=l*B/4*.98+.06; x=supersaw(hz(m-(12 if b0==8 else 0)),d,9,.015,seed=s)+.6*supersaw(hz(m-12),d,7,.012,seed=s+50)+(.4*supersaw(hz(m+12),d,7,.015,seed=s+90) if b0==18 else 0); Mu.add(np.tanh(1.3*flt(x,8200 if b0>8 else 5000))*env(len(x),.004,.4,.7,.05)[:,None],bt(b0,s/4),.33)
+        for b,c in((16,0),(17,2)):
+            chord(CH[c],BAR+.2,1000 if b==16 else 3000,.36,bt(b),.15,.2,9,.012,1.,b); taiko(bt(b),1.); taiko(bt(b,2),.6)
+            for s,m,_ in KT:
+                if s//16==c: koto(m,bt(b,(s%16)/4),.60,.35*np.sin(s),2.2)
+        LAST=(33,45,57,64,69,76,81); rumble=.32
+    if V!='F': roll(bt(17),bt(18),B/4,.15,.48)
+    else: [taiko(bt(17)+i*B/4,.25+.045*i,70+3*i) for i in range(16)]
+    rise(bt(16),bt(18),.55)
 for b,g in((4,.8),(8,1.25),(12,.75),(16,1.),(18,1.2),(22,1.4)): Fx.add(impact(4.),bt(b),g*(.62 if V!='C' else .5))
 for b in(12,22): rise(bt(b-1),bt(b),.4,300,11000,2)
 for m in LAST: x=supersaw(hz(m),3.,7,.012,seed=m); Mu.add(flt(x,4200)*np.exp(-T(3.)/.8)[:,None],bt(22),.30)
