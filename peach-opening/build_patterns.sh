@@ -16,5 +16,10 @@ for k in A_MONOLITH B_ARENA C_PEACHPOP D_LIQUID E_NEONCITY F_BLOSSOM G_LASER H_W
     r(){ echo "clip(min(t-$1,$2-t)/0.3,0,1)"; }; K="(1-0.36*max($(r 18.9 22.9),$(r 31.95 33.75)))"
     VF="$VF,format=yuv420p,split[a][b];[b]tmix=frames=3[m];[a][m]overlay=format=yuv420:enable='between(t,2.6,6.6)+between(t,8.6,12)+between(t,22.75,23.93)',eq=contrast='$K':brightness='0.437*($K-1)':saturation='$K':eval=frame"
   fi
+  case $l in      # same idea, only where no face is in the picture
+    G) VF="$VF,format=yuv420p,split[a][b];[b]tmix=frames=3[m];[a][m]overlay=format=yuv420:enable='between(t,10.4,13.1)',eq=contrast='1-0.2*clip(min(t-10.6,13.3-t)/0.3,0,1)':brightness='-0.0874*clip(min(t-10.6,13.3-t)/0.3,0,1)':eval=frame";;
+    H) VF="$VF,format=yuv420p,split[a][b];[b]tmix=frames=3[m];[a][m]overlay=format=yuv420:enable='between(t,2.8,6.38)+between(t,9.61,12.1)'";;
+    I) VF="$VF,format=yuv420p,split[a][b];[b]tmix=frames=5[m];[a][m]overlay=format=yuv420:enable='between(t,9.21,11.6)'";;
+  esac
   ffmpeg -v error -y -i "$W/master_$l.mp4" -i "$W/snd/$l.wav" -vf "$VF" -af volume=${VOL}dB -c:v libx264 -preset medium -crf 16 -maxrate 40M -bufsize 40M "${BT[@]}" "${AU[@]}" "${O}_1080p60.mp4"
 done
