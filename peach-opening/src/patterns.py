@@ -8,7 +8,7 @@ import numpy as np, cv2
 import render as R
 from numba import njit
 from render import *
-K=len(sys.argv)>2 and sys.argv[2] or 'A'; R.FPB={'A':23,'B':26,'C':24,'D':25,'E':24,'F':27,'G':26,'H':24,'I':23}[K]
+K=len(sys.argv)>2 and sys.argv[2] or 'A'; R.FPB={'A':23,'B':26,'C':24,'D':25,'E':24,'F':27,'G':26,'H':24,'I':23,'J':29,'K':28,'L':22}[K]
 INK=np.array([.018,.018,.022],np.float32); PAPER=np.array([.925,.915,.90],np.float32)
 @njit(fastmath=True,cache=True)
 def mixc(im,m,c):

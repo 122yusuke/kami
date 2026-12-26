@@ -27,7 +27,7 @@ def beauty(who,side=0,h=1560,y=40,col=(ROSE,AQUA),word=None,k0=.42,big=False,sub
     return f
 def d_rush(b,l,n):
     """faster and faster round the molten letters"""
-    u=l/n; im=liquid(b*.3,2.4+1.*u,.5,b*.4,0,0,l*.8,1.,.42*(1-.4*u)); c,a=metal(rx=.2*np.sin(l*.5),ry=.9-1.8*u,rz=.10*np.sin(l*.8),dist=3.9-1.7*u*u,L=b*.7,kind=0,t=b*(1+u),melt=1.-.5*u); im=over(im*(1-.4*soft(a,30)[...,None]),c*1.1,a); return im,fx(bloom=.7,vig=.6,grain=.9,split=3+10*u,shake=4+10*u,zb=.10*u*u)
+    u=l/n; im=liquid(b*.3,2.4+1.*u,.5,b*.4,0,0,l*.5,1.,.36*(1-.4*u)); c,a=metal(rx=.2*np.sin(l*.5),ry=.55-1.0*u,rz=.10*np.sin(l*.8),dist=3.9-1.7*u*u,L=b*.35,kind=0,t=b*(1+u),melt=1.-.5*u); im=over(im*(1-.4*soft(a,30)[...,None]),c*1.1,a); return im,fx(bloom=.7,vig=.6,grain=.9,split=3+10*u,shake=4+10*u,zb=.10*u*u)
 def d_void(b,l,n):
     """only the edges of a glass logo, a light passing once"""
     im=flat(INKD*.4); k=smooth(l/.4)*(1-smooth((l-1.5)/.4)); g=glass(im,lmask(W/2,H/2,1250*(1+.03*l)),1.,14,0,(1,1,1),0,-1.5+l*1.5,1.3,0.); w=np.exp(-((NX-(-1.1+1.3*l))/.42)**2)[...,None]; return im+(g-im)*w*k,fx(bloom=.9,vig=.6,grain=.9)
