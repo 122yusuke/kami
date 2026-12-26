@@ -65,12 +65,12 @@ def h_drop(z0,c1=WT,c2=RD,sd=1,dist=5.2):
     def f(b,l,n):
         z=z0+l*5.; cam=Eye((sd*1.*np.sin(l*.35),1.9,z),-.05*sd*np.sin(l*.35),.05,.05*sd*np.sin(b*.39)); im=hall(cam,gates(b,z+1,(lambda k: c2 if k%2 else c1),1.0,6,base=.18)+roof(b,z+2,c1,.5,4),.034,.014); ry=sd*.30*np.sin(b*.39); c,a=metal(rx=.05*np.sin(b*.3)-.02,ry=ry,dist=dist-1.0*(1-ease(l,4))-.10*punch(b,6),cx=-.12*np.sin(ry),cy=-.03,L=b*.45,kind=4,t=b); im*=1-.60*soft(a,34)[...,None]; im=over(im,c*1.12,a)+rim(a,c2,0,9,8,.8+.6*punch(b,4)); return im,fx(**FXX,shake=20*np.exp(-l*3)+7*punch(b,8),split=14*np.exp(-l*4)+2,flash=.40*np.exp(-l*7),cold=1,zb=.09*np.exp(-l*5))
     return f
-def h_screens(ks,z0,v=5.5,gap=2.):
-    """tour photographs on hanging screens, straight through the hall"""
+def h_screens(ks,z0,v=1.35,gap=2.):
+    """tour photographs on hanging screens, a slow walk up to each (flying through them flickers)"""
     def f(b,l,n):
-        z=z0+l*v; cam=Eye((.7*np.sin(b*.5),2.4,z),.03*np.sin(b*.5),.03,.05*np.sin(b*.45)); Z=[z0+7.+(i+.60)*gap*v for i in range(len(ks))]; o=gates(b,z,WT,.72,6,base=.60,w=4.4); o+=[(s*4.0,1.0,zp+.1,s*4.0,5.1,zp+.1,*(RD*.55)) for zp in Z for s in(-1,1) if 0<zp-z<40]; im=hall(cam,o,.024)
-        for (k,cx,cy,m),zp in reversed(list(zip(ks,Z))):
-            if zp-z>.5: im=panel(im,cam,tphoto(k,cx,cy,m),0,3.0,zp,7.0,4.375,.98*smooth((30-(zp-z))/8),False,.32)
+        i=min(int(l/gap),len(ks)-1); q=l-i*gap; k,cx,cy,m=ks[i]; zp=z0+40.*i+20.; z=zp-7.9+v*q; cam=Eye((.5*np.sin(b*.5),2.5,z),.03*np.sin(b*.5),.03,.04*np.sin(b*.45))
+        o=[(s*x,.15,Z,s*x,5.4,Z,*(WT*.62)) for Z,x in((zp-1.2,4.4),(zp+6,4.4)) for s in(-1,1)]+[(-4.25,5.4,zp-1.2,4.25,5.4,zp-1.2,*(WT*.62))]+[(s*3.85,1.0,zp+.1,s*3.85,5.1,zp+.1,*(RD*.55)) for s in(-1,1)]; im=hall(cam,o,.024)
+        im=panel(im,cam,tphoto(k,cx,cy,m),0,3.0,zp,7.0,4.375,.92,False,.32)
         return im,fx(**FXX,shake=6*punch(b,8),split=3+6*np.exp(-l*5),zb=.02+.05*np.exp(-l*6))
     return f
 def wall(b,m,c,x=0.,n=84,bg=.05,seed=0):
