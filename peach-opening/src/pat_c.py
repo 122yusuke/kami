@@ -124,7 +124,7 @@ def c_flyers(b,l,n):
     lay=_FC[key]; im=im*(1-lay[...,3:])+lay[...,:3]
     for i in range(23):
         q=l-T[i]
-        if 0<=q<.4: k=ease(q/.4,3); x,y,r=PP[i]; im=put(im,polaroid(i),x+(W/2-x)*0,y,400*(2.3-1.3*k),r+50*(1-k))
+        if 0<=q<.4: k=ease(q/.4,3); x,y,r=PP[i]; im=put(im,polaroid(i),x+(W/2-x)*0,y,400*(1.55-.55*k),r+22*(1-k))
     if l>=4.5: k=spring(l-4.5); badge(im,W/2,H/2,330,'12','COUNTRIES',HP,tw(b)*.35,k)
     return im,ff(b,l,4+l*.8,zb=.05*smooth((l-8)/2))
 def c_dive(b,l,n):
