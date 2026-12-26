@@ -4,7 +4,7 @@ C_=lambda *v: np.array(v,np.float32); sec=lambda b:b*22/60; fr=lambda b:sec(b)*6
 PK,ORG,LM,CY,VI=PAL5=np.float32([[1.,.06,.52],[1.,.42,.02],[.62,1.,.05],[.02,.80,1.],[.46,.10,1.]]); FXX=dict(bloom=.55,vig=.45,grain=.8)
 def uv(b,g=1.): return flat(C_(.030,.008,.075)*g)+glow(0,1.0,1.2,VI,.22*g)+glow(-1.,-.6,.8,PK,.06*g)+glow(1.,-.6,.8,CY,.05*g)
 def puff(im,k,f,g=1.,**a): c,q=powder(k,f,1.,**a); return im*(1-q*g)+c*g
-def grains(b,n=220,burst=None,g=1.): return sparks(sec(b),[tuple(c) for c in PAL5],n,g,burst,.10,1.3)
+def grains(b,n=220,burst=None,g=1.): return sparks(sec(b),[tuple(c) for c in PAL5],n,g,burst,.10,.40)      # small enough never to blur into a round disc
 @functools.lru_cache(1)
 def tn(): return cv2.resize(FBM[:540,:960],(PW,PH)).astype(np.float32)*.6+cv2.resize(FBM[540:1080,900:1860],(PW,PH),interpolation=cv2.INTER_AREA).astype(np.float32)*.4
 def painted(im,m,b,k=1.,seed=0,g=1.):
@@ -34,7 +34,7 @@ def l_drop(sd=1,o=0,hands=True):
     """bang"""
     def f(b,l,n):
         im=uv(b,1.2); q=l*22; im=puff(im,'letters',60+q*.8+o*60,smooth((l-.7)/1.5),s=1.30,flip=sd<0,y=-20); im=puff(im,'bomb',min(3+q*1.15,239),1-smooth((l-1.6)/2.4),s=1.30+.10*l,flip=sd<0,y=-20)
-        im=logo_on(im,b,sd*.28*np.sin(b*.39),5.4-1.3*(1-ease(l,4))-.12*punch(b,6),-.06); im=im+grains(b,240)+sparks(sec(b),[tuple(c) for c in PAL5],300,1.*np.exp(-l*.5),l*22/60,.10,1.5)
+        im=logo_on(im,b,sd*.28*np.sin(b*.39),5.4-1.3*(1-ease(l,4))-.12*punch(b,6),-.06); im=im+grains(b,240)+sparks(sec(b),[tuple(c) for c in PAL5],300,1.*np.exp(-l*.5),l*22/60,.10,.45)
         if hands: im=crowd(im,b,VI*.5+PK*.35,20)
         return im,fx(**FXX,shake=22*np.exp(-l*3)+7*punch(b,8),split=12*np.exp(-l*4)+1,flash=.35*np.exp(-l*7),zb=.10*np.exp(-l*5))
     return f
