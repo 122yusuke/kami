@@ -19,7 +19,7 @@ class S(Club):
     def sheet(s, x, y, a, sp, col, k=1., ln=.9, sd=0.): s.go('sheet', add=True, c=(x, y), a0=a, sp=sp, inten=k, len=ln, sd=sd, col=col)
     def haze(s, col, k=1., c=(0, .1)): s.go('haze', col=col, c=c, k=k)
     def trace(s, x, y, h, src, col, p0=0., p1=1., k=1., nb=16):          # the logo written by light, with the beams that write it
-        t, a = s.sd('LOGO'); t.use(0); s.go('line', tx=0, c=(x, y), sz=(a+1.6, 2.6), h=h, col=mul(col, k), p0=p0, p1=p1); P = s.rim(); X = P[:, 0]/(a)+.5; i0, i1 = np.searchsorted(X, (p0, p1)); L = []
+        t, a = s.sd('LOGO'); t.use(0); s.go('line', tx=0, c=(x, y), sz=(a+1.6, 2.6), h=h, col=mul(col, k), p0=p0 if p0 > 0 else -.3, p1=p1 if p1 < .999 else 1.3); P = s.rim(); X = P[:, 0]/(a)+.5; i0, i1 = np.searchsorted(X, (p0, p1)); L = []
         for j in range(nb):
             if i1-i0 < 4: break
             i = i0+int(((rnd(j, 3)+s.t*(.35+.3*rnd(j, 4))*(1 if j % 2 else -1)) % 1)*(i1-i0-1)); L.append((src[0], src[1], x+P[i, 0]*h, y+P[i, 1]*h, .55*k))
