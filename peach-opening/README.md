@@ -89,3 +89,16 @@ The photographs lead, large and lit. Again stills and the logo only.
     python3 glam/gold.py work gold.mp4
 
 `cover.py` also needs `PlayBlackIt.ttf` in `work/fonts`: Playfair Display Black Italic (SIL Open Font License, npm `@fontsource/playfair-display`, converted from woff2 with fontTools).
+
+## Three club films (`club/`)
+
+Dark, hard and made for a big screen. Stills and the logo only.
+
+| film | look | music |
+|---|---|---|
+| `laser.py` LASER | a black room, haze and beams that write the name | 140 BPM peak-time techno |
+| `riot.py` RIOT | black, white and one red; a room whose walls are LED screens | 172 BPM drum and bass |
+| `prism.py` BLACK PRISM | black glass breaks and closes around her; white light in, colour out | 148 BPM hard trance |
+
+    python3 club/music.py laser work/c_laser.wav
+    python3 club/laser.py work laser.mp4
