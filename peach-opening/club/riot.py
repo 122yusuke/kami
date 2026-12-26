@@ -41,7 +41,7 @@ def film(s, t):
         i = min(int((n-10)/2+1e-6), 2); T = t-(10+2*i)*BAR; ph, big, l1, l2 = CRED[i]; sd = (1, -1, 1)[i]; bg, c, c2 = ((BK, RED, WH), (WH, BK, RED), (RED, WH, BK))[i]; s.rect(-9, -9, 9, 9, mul(bg, .9)); e = eo(T, 12); s.rect(sd*.18 if sd > 0 else -9, -9, 9 if sd > 0 else -.18, 9, (RED, RED, BK)[i], sk=.18); s.bw(ph, sd*(.47+.6*(1-e)), .15, 1.62+.04*T, rim=(WH, BK, RED)[i], k=.3*k); H = .36 if len(big) == 1 else .27
         for j, w in enumerate(big): f = eo(T-.04-.10*j, 14); s.black(w, -sd*(.84+1.2*(1-f)), (.14 if len(big) == 1 else .29-.30*j)+.004*k, s.fit(w, 1.02, H*1.4), c0=c, anchor=-sd)
         y = -.12 if len(big) == 1 else -.22
-        for j, (w, h, q) in enumerate(((l1, .054, c2), (l2, .042, c2))): h = min(h, .90/s.tt(w)[1]); s.type(w, -sd*.84, y-.066*j, h, q, anchor=-sd, wipe=ss(.22+.08*j, .5+.08*j, T)*1.05)
+        for j, (w, h, q) in enumerate(((l1, .054, c2), (l2, .042, c2))): h = s.fit(w, .90, h); s.black(w, -sd*.84, y-.066*j, h, c0=(WH, BK, WH)[i], anchor=-sd, wipe=ss(.22+.08*j, .5+.08*j, T)*1.05)
         s.fx('cut', amt=.16*math.exp(-T/.09)+.05*sn, seed=bt, rows=22., inv=0., split=.003*sn, keep=1., fc=(sd*.47, .13)); return s.end(**G)
     if n < 19:                                                           # places, wall to wall
         m = (n-16)*4; j = min(int(m+1e-6), 10); q = t-(16*BAR+j*B); w = PLACES[j]; bg, c = ((BK, WH), (BK, RED))[(j//2) % 2] if j < 10 else (RED, WH); s.rect(-9, -9, 9, 9, bg); f = eo(q, 16); h = s.fit(w, 1.72, .60); r = int(1.1/(h*.80))+1
