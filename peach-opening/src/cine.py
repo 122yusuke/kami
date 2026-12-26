@@ -29,6 +29,12 @@ def env3(x,y,z,L,kind):
     if kind==1:
         k=.05+.32*(.5+.5*np.sin(az*2.3+y*5+L))**2; s=ss(.22,.30,-y)*(1-ss(.55,.68,-y))*(.5+.5*np.cos(az*2.+L)); h=np.exp(-((y-.06)*8)**2)*(.75+.35*np.sin(az*2+L)); q=az-L; q=q-6.2832*np.floor(q/6.2832+.5); p=np.exp(-(q*3)**2)*ss(-.6,.1,-y)
         e=k+1.5*s+1.0*h+1.4*p; hot=max(e-1.,0.); d=1-.75*ss(.1,.9,y); return (e*1.02+hot*.1)*d,(e*.66+hot*.45)*d,(e*.27+hot*.75)*d
+    if kind==3:                                            # a dark room full of thin beams (tint it afterwards)
+        a=np.sin(az*7+y*5+L); c=np.sin(az*4-y*9-L*1.3); e=.030+1.5*np.exp(-(a*7)**2)+1.0*np.exp(-(c*8)**2)*ss(-.9,.2,-y)+.45*np.exp(-((y+.05)*7)**2); return e,e,e
+    if kind==4:                                            # rows of white tubes, one of them red
+        a=az*1.6+L*.5; a=a-np.floor(a/.62+.5)*.62; e=.035+1.6*np.exp(-(a*13)**2)*ss(-.35,.0,-y)+1.5*ss(.30,.34,-y)*(1-ss(.44,.48,-y))+.25*ss(-.2,.6,-y); q=np.exp(-((y-.16)*12)**2)*1.5; return e+q,e*.97+.05*q,e+.08*q
+    if kind==5:                                            # standing in a fire: heat from below, soot above
+        h=ss(-.55,.75,y+.16*np.sin(az*5+L*2.1)+.10*np.sin(az*11-L*3.3+y*4)); e=np.exp(-((y+.42)*13)**2)*.55; return .02+1.9*h+e,.012+1.15*h*h+e*.62,.010+.55*h**4+e*.35
     m=np.exp(-((y+.10)*6)**2); a=.5+.5*np.sin(az*2.+L); r=.02+1.7*m*a; g=.015+1.0*m*(1-a)+.1*m; b=.05+1.5*m; t=ss(.35,.42,-y)*(1-ss(.60,.70,-y))*(.5+.5*np.cos(az*3+L)); r+=.9*t; g+=1.*t; b+=1.3*t
     q=az+L*.8; q=q-6.2832*np.floor(q/6.2832+.5); p=np.exp(-(q*4)**2)*ss(-.4,.3,y); return r+1.8*p,g+.10*p,b+1.0*p
 # ------------------------------------------------------------ the logo as liquid metal
