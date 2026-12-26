@@ -5,7 +5,7 @@ sec=lambda b:b*25/60
 def dcap(im,s,y,k,sz=38,x=W/2,tr=.42,ax=.5): stamp(im,ty(s,sz,'Bodoni-500',tr),x,y,WHITE,k,ax,.5)
 def d_mercury(b,l,n):
     """the wordmark, still molten, turning in the dark"""
-    u=l/n; k=smooth(l/3); im=flat(INKD)+leak(b,LILAC,ROSE,.12+.08*u)*(.5+haze(b,.8,20)); c,a=metal(rx=.25-.2*u,ry=.75-.55*u,dist=3.0+.9*u,cy=-.05,L=b*.3,kind=0,t=b*.5,melt=1.); im=over(im,c*k,a)
+    u=l/n; k=smooth(l/3); im=flat(INKD)+leak(b,LILAC,ROSE,.12+.08*u)*(.5+haze(b,.8,20)); c,a=metal(rx=.25-.2*u,ry=.42-.30*u,dist=4.7+.2*u,cx=-.13+.05*u,cy=-.05,L=b*.3,kind=0,t=b*.5,melt=1.); im=over(im,c*k,a)
     dcap(im,'FROM JAPAN',H/2+400,smooth((l-2)/1.5)*(1-smooth((l-7.2)/.7)),44); return im,fx(bloom=.7,vig=.7,grain=.9,split=3)
 CN=(('Thailand','A05'),('Singapore','A12'),('Hong Kong','A01'),('Taiwan','A03'),('Philippines','A11'))
 def d_names(b,l,n):
@@ -19,6 +19,7 @@ def beauty(who,side=0,h=1560,y=40,col=(ROSE,AQUA),word=None,k0=.42,big=False,sub
         if big: im=glass(im,lmask(W/2,H*.40,1800*(1.04-.04*ease(l/.8,4)+.02*u)),smooth(l/.2),20,80,(.8,.76,.84),0,b*.4,1.2,.30)
         e=ease(l/.7,4); c,a=fig(who,'full',h*(1+.045*u+.008*punch(b,6)),W/2+side*(300+(1-e)*260),y-18*u); im=im*(1-.42*np.clip(soft(a,34)-a[...,0],0,1)[...,None]); im=over(im,c,a)+rim(a,col[0],-10,3,12,.85)+rim(a,col[1],10,3,12,.75)
         im=screen(im,leak(b,col[0],col[1],.20))
+        if word: X,Y=grid(); q=smooth((l-.2)/.4)*.80; im=im*(1-q*np.exp(-(((X/S-(W/2-side*430))/560)**2)**1.5-(((Y/S-H*.54)/330)**2)**1.5)[...,None]).astype(np.float32)
         if word: im=glass(im,mask(ty(word,250,'Bodoni-500i',-.01),W/2-side*430,H*.47),smooth((l-.4)/.3),9,46,(.7,.66,.74),0,b*.4,1.1,.50)
         if sub:
             for i,s in enumerate(sub): dcap(im,s,H*.47+(175 if word else 0)+i*58,smooth((l-.8-.3*i)/.4),36 if i==0 else 27,W/2-side*430,.16)
@@ -30,11 +31,11 @@ def d_rush(b,l,n):
 def d_void(b,l,n):
     """only the edges of a glass logo, a light passing once"""
     im=flat(INKD*.4); k=smooth(l/.4)*(1-smooth((l-1.5)/.4)); g=glass(im,lmask(W/2,H/2,1250*(1+.03*l)),1.,14,0,(1,1,1),0,-1.5+l*1.5,1.3,0.); w=np.exp(-((NX-(-1.1+1.3*l))/.42)**2)[...,None]; return im+(g-im)*w*k,fx(bloom=.9,vig=.6,grain=.9)
-def d_drop(k1=1,mel=1.,dist=5.0,bg=.60):
+def d_drop(k1=1,mel=1.,dist=5.35,bg=.60):
     """the splash freezes into the logo"""
     def f(b,l,n):
         e=ease(l/1.6,3); im=liquid(b*.22+3*k1,2.4,.46,b*.2,0,0,0,1.,bg*(.85+.35*punch(b,5))); im=frost(im,1.2)*.5+im*.4; g=mel*(1-e)+.05*punch(b,5)
-        c,a=metal(rx=.10*np.sin(b*.3),ry=.34*np.sin(b*.39)*k1,dist=dist-1.0*(1-ease(l/1.,4))-.10*punch(b,6),L=b*.45,kind=0,melt=g,t=b*.7); im=im*(1-.55*np.clip(soft(a,40),0,1)[...,None]); im=over(im,c*1.05,a)
+        c,a=metal(rx=.10*np.sin(b*.3),ry=.34*np.sin(b*.39)*k1,dist=dist-1.0*(1-ease(l/1.,4))-.10*punch(b,6),cx=-.12*np.sin(.34*np.sin(b*.39)*k1),L=b*.45,kind=0,melt=g,t=b*.7); im=im*(1-.55*np.clip(soft(a,40),0,1)[...,None]); im=over(im,c*1.05,a)
         return im,fx(bloom=.75,vig=.55,grain=.8,shake=20*np.exp(-l*3)+6*punch(b,8),split=16*np.exp(-l*4)+2,flash=.35*np.exp(-l*7),cold=1,zb=.09*np.exp(-l*5))
     return f
 def d_live(k,cx,cy,z,w=None,rot=0.):
@@ -55,4 +56,4 @@ def d_final(b,l,n):
     dcap(im,'BIGROOM TECHNO   HARD TECHNO   HARDSTYLE',H*.80,smooth((l-2)/.8),32,tr=.26); return im*k,fx(bloom=.8,vig=.6,grain=.9,shake=22*np.exp(-l*3),split=16*np.exp(-l*4)+1,flash=.4*np.exp(-l*6),cold=1,zb=.10*np.exp(-l*5))
 SHOTS=[(0,8,d_mercury),(8,16,d_names),(16,20,beauty('A13',1,1560,40,(ROSE,LILAC),'No.1',.42,False,('FEMALE DJ IN JAPAN','FRESH TOP20 DJANES AWARD 2022'))),(20,24,beauty('A10',-1,1560,40,(LILAC,AQUA),'No.16',.36,False,('DJANEMAG ASIA TOP50','2023'))),(24,30,d_rush),(30,32,d_void),(32,40,d_drop(1)),
  (40,44,beauty('A03',0,1600,60,(ROSE,AQUA),None,.62,True)),(44,46,d_live('L1',.52,.36,1.02)),(46,48,d_live('L2',.5,.30,1.02)),(48,52,beauty('A01',0,1600,60,(AQUA,ROSE),None,.62,True)),(52,56,d_genre),(56,64,beauty('A13',0,1720,30,(ROSE,LILAC),None,.55,True)),
- (64,72,d_break),(72,76,d_drop(-1,.8,4.9,.75)),(76,78,beauty('A05',1,1600,40,(LILAC,ROSE),None,.6)),(78,80,beauty('A12',-1,1600,40,(ROSE,AQUA),None,.6)),(80,82,d_live('L4',.55,.42,1.02)),(82,84,d_live('L2',.5,.45,1.05)),(84,88,beauty('A10',0,1660,40,(ROSE,AQUA),None,.7,True)),(88,96,d_final)]
+ (64,72,d_break),(72,76,d_drop(-1,.8,5.25,.75)),(76,78,beauty('A05',1,1600,40,(LILAC,ROSE),None,.6)),(78,80,beauty('A12',-1,1600,40,(ROSE,AQUA),None,.6)),(80,82,d_live('L4',.55,.42,1.02)),(82,84,d_live('L2',.5,.45,1.05)),(84,88,beauty('A10',0,1660,40,(ROSE,AQUA),None,.46,True)),(88,96,d_final)]

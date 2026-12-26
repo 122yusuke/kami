@@ -115,7 +115,7 @@ def f_night(b,l,n):
     """one petal, then a few, over black water"""
     u=l/n; im=lacquer(b,.10*smooth(l/4),.02); im+=glow(0,.08,.65,GOLD,.10*smooth(l/5)); cap_(im,'FROM JAPAN',W/2,H*.36,smooth((l-1.5)/1.5)*(1-smooth((l-7)/.8)),44,.6); im=petals(im,b*.45+6,int(14+50*u*u),False,.6,gold=0.); im=floor(im,b,.66,.55); im=petals(im,b*.45+6,int(20+60*u),True,.8,gold=0.); im+=dust(b*.45,120,.7*smooth(l/3)); return im,fx(bloom=.6,vig=.75,grain=.9)
 def f_branch(b,l,n):
-    im=lacquer(b,.16,.05); im+=glow(.25,-.1,.8,GOLD,.14); k=smooth((l-1)/2); im=sun(im,1240,470,300*spring(l*.5+.3),None,1.,goldleaf(b,.85)); im=bloom_(im,b,l*.52+.4,-30,40,1.06); im=petals(im,b*.45,40,False,.8); N=('THAILAND','SINGAPORE','HONG KONG','TAIWAN','PHILIPPINES'); J=('タイ','シンガポール','香港','台湾','フィリピン'); i=min(int(l/1.6),4); q=l-i*1.6; a=smooth(q/.25)*(1-smooth((q-1.4)/.2)*(i<4)); m=mask(ty(J[i],150 if len(J[i])<5 else 96,'YujiSyuku',.02,True),300,370); im=goldtype(im,m,b,a); cap_(im,N[i],400,130,a,40,.34,0.); return petals(im,b*.45,60,True,.8),fx(bloom=.5,vig=.6,grain=.9)
+    im=lacquer(b,.16,.05); im+=glow(.25,-.1,.8,GOLD,.14); k=smooth((l-1)/2); im=sun(im,1240,470,300*spring(l*.5+.3),None,1.,goldleaf(b,.85)); im=bloom_(im,b,l*.52+.4,-30,40,1.06); im=petals(im,b*.45,40,False,.8); N=('THAILAND','SINGAPORE','HONG KONG','TAIWAN','PHILIPPINES'); J=('タイ','シンガポール','香港','台湾','フィリピン'); i=min(int(l/1.6),4); q=l-i*1.6; a=smooth(q/.25)*(1-smooth((q-1.4)/.2)*(i<4)); m=mask(ty(J[i],150 if len(J[i])<5 else 96,'YujiSyuku',.02,True),300,370); im=goldtype(im,m,b,a); cap_(im,N[i],360,960,a,40,.34); return petals(im,b*.45,60,True,.8),fx(bloom=.5,vig=.6,grain=.9)
 def f_muse(who,side,bg='silk',kanji=None,lines=None,h=1580,y=40,num=None):
     """portrait in gold light"""
     def f(b,l,n):
@@ -129,23 +129,24 @@ def f_muse(who,side,bg='silk',kanji=None,lines=None,h=1580,y=40,num=None):
         ink=LAC if bg=='leaf' else LG
         if num: m=mask(ty(num,330,'Bodoni-500',-.01),W/2-side*430,H*.42); im=goldtype(shade(im,m),m,b,smooth(l/.2)) if bg!='leaf' else im*(1-m[...,None])+m[...,None]*LAC
         for i,s in enumerate(lines or ()): cap_(im,s,W/2-side*430,H*.42+190+i*58,smooth((l-.6-.3*i)/.4),36 if i==0 else 27,.14,.5,ink)
-        im=petals(im,b*.45,150,True,1.5,safe=(X,330,250)); im+=dust(b*.45,130,.6); return im,fx(bloom=.55,vig=.55,grain=.8,split=6*np.exp(-l*5),shake=4*punch(b,8))
+        im=petals(im,b*.45,150,True,1.5,safe=(X,440,360)); im+=dust(b*.45,130,.6); return im,fx(bloom=.55,vig=.55,grain=.8,split=6*np.exp(-l*5),shake=4*punch(b,8))
     return f
 def f_storm(b,l,n):
     """petals wind up into a storm around the character 桃"""
     u=l/n; im=lacquer(b,.18,.06)+glow(0,0,.7,GOLD,.10+.2*u); m=mask(ty('桃',820,'YujiSyuku'),W/2,H/2,.86+.22*u*u); im=goldtype(im,m,b,smooth(l/.5)); im=petals(im,b*.45*(1+.8*u),int(140+260*u),False,1,vortex=1.+1.2*u,spin=1.5); im=petals(im,b*.45*(1+.8*u),int(140+260*u),True,1,vortex=1.+1.2*u,spin=1.5); return im,fx(bloom=.6+.2*u,vig=.6,grain=.9,shake=3+9*u,split=2+8*u,zb=.10*u*u)
 def f_void(b,l,n):
     im=flat(LAC*.6); a=(1-smooth((l-1.6)/.3)); p=ease(l/2.,1.4); r=70*S; ph=l*3.1; splat(im,petal(0),PW*.5+np.sin(l*2.4)*60*S,PH*(.18+.36*p),r*np.cos(ph)*.8+8,-r*.35,r*.3,r*.9,1.,1.,1.,1.); return floor(im,b,.70,.5)*a,fx(bloom=.6,vig=.7,grain=.9)
-def f_drop(sd=1,bg='silk',dist=4.9):
+def f_drop(sd=1,bg='silk',dist=5.25):
     """the storm bursts and leaves the logo in solid gold"""
     def f(b,l,n):
         im=silk(b,.46+.14*punch(b,5),1.7,sd*2) if bg=='silk' else flat(VER*.55)*(1.1-.55*np.hypot(NX,NY)[...,None])+asanoha()[...,None]*GOLD*(.18+.14*punch(b,5)); im=petals(im,b*.45,200,False,1.2,burst_=sec(l)+.03 if l<5 else None,gold=.25) if l<5 else petals(im,b*.45,110,False,1.4,gold=.25)
-        c,a=metal(rx=.08*np.sin(b*.3),ry=sd*.32*np.sin(b*.39),dist=dist-1.0*(1-ease(l,4))-.10*punch(b,6),L=b*.42,kind=1,t=b); im*=1-.60*soft(a,34)[...,None]; im=over(im,c*1.15,a); im=petals(im,b*.45,240,True,1.2,burst_=sec(l)+.03,gold=.2) if l<3 else petals(im,b*.45,150,True,1.4,gold=.2); im+=dust(b*.45,170,.9)
+        c,a=metal(rx=.08*np.sin(b*.3),ry=sd*.32*np.sin(b*.39),dist=dist-1.0*(1-ease(l,4))-.10*punch(b,6),cx=-.12*np.sin(sd*.32*np.sin(b*.39)),L=b*.42,kind=1,t=b); im*=1-.60*soft(a,34)[...,None]; im=over(im,c*1.15,a); im=petals(im,b*.45,240,True,1.2,burst_=sec(l)+.03,gold=.2) if l<3 else petals(im,b*.45,150,True,1.4,gold=.2); im+=dust(b*.45,170,.9)
         return im,fx(bloom=.7,vig=.6,grain=.8,shake=20*np.exp(-l*3)+6*punch(b,8),split=14*np.exp(-l*4)+1,flash=.30*np.exp(-l*7),zb=.09*np.exp(-l*5))
     return f
+FACE=dict(L4=(940,430,300),L2=(1170,690,330),L1=(570,470,430))
 def f_live(k,cx,cy,z):
     def f(b,l,n):
-        u=l/n; s=still(k); sh,sw=s.shape[:2]; q=max(PW/sw,PH/sh)*(z+.06*u+.012*punch(b,8)); M=np.float32([[q,0,PW/2-np.clip(cx*sw,PW/2/q,sw-PW/2/q)*q],[0,q,PH/2-np.clip(cy*sh,PH/2/q,sh-PH/2/q)*q]]); im=full(cv2.warpAffine(s,M,(PW,PH),flags=cv2.INTER_CUBIC),1.05,1.12); im=screen(im,leak(b,GOLD,PK,.26,l*.3)); im=petals(im,b*.45,70,False,1.8); im=petals(im,b*.45,170,True,1.8,safe=(W/2,430,330)); return im+dust(b*.45,120,.7),fx(bloom=.6,vig=.65,grain=1.,shake=5*punch(b,8),split=8*np.exp(-l*5),zb=.05*np.exp(-l*6))
+        u=l/n; s=still(k); sh,sw=s.shape[:2]; q=max(PW/sw,PH/sh)*(z+.06*u+.012*punch(b,8)); M=np.float32([[q,0,PW/2-np.clip(cx*sw,PW/2/q,sw-PW/2/q)*q],[0,q,PH/2-np.clip(cy*sh,PH/2/q,sh-PH/2/q)*q]]); im=full(cv2.warpAffine(s,M,(PW,PH),flags=cv2.INTER_CUBIC),1.05,1.12); im=screen(im,leak(b,GOLD,PK,.26,l*.3)); im=petals(im,b*.45,70,False,1.8,safe=FACE[k]); im=petals(im,b*.45,170,True,1.8,safe=FACE[k]); return im+dust(b*.45,120,.7),fx(bloom=.6,vig=.65,grain=1.,shake=5*punch(b,8),split=8*np.exp(-l*5),zb=.05*np.exp(-l*6))
     return f
 def f_byobu(who,word):
     """six folding screens of gold leaf open on her"""
@@ -155,7 +156,7 @@ def f_byobu(who,word):
             sd=-1 if i<3 else 1; x=int((i*w)+sd*o*w*3*(1.)); k=1-.0; f0=np.linspace(.62,1.04,w) if i%2 else np.linspace(1.04,.62,w); x0,x1=max(x,0),min(x+w,PW)
             if x1>x0: im[:,x0:x1]=g[:,i*w+(x0-x):i*w+(x1-x)]*f0[None,x0-x:x1-x,None].astype(np.float32); im[:,x0:min(x0+max(int(3*S),1),x1)]=LAC
         if word: m=mask(ty(word,150,'Bodoni-500',.02),W/2,H*.86); m=m*min(1.,1.); im=goldtype(shade(im,m,.7,20),m,b,smooth((l-.8)/.3))
-        im=petals(im,b*.45,150,True,1.4,safe=(W/2,330,250)); return im+dust(b*.45,100,.5),fx(bloom=.5,vig=.55,grain=.8,shake=5*punch(b,8))
+        im=petals(im,b*.45,150,True,1.4,safe=(W/2,440,360)); return im+dust(b*.45,100,.5),fx(bloom=.5,vig=.55,grain=.8,shake=5*punch(b,8))
     return f
 def f_genre(b,l,n):
     G=('Bigroom Techno','Hard Techno','Hardstyle'); i=min(int(l/1.34),2); q=l-i*1.34; im=goldleaf(b,.85+.1*punch(b,5),i) if i!=1 else flat(VER*.62)*(1.05-.4*np.hypot(NX,NY)[...,None])+asanoha()[...,None]*GOLD*.2; w=ty(G[i],380,'Bodoni-500',-.01); m=mask(w,W/2,H/2,min(1.,1720*S/w.shape[1])*(1+.04*q)); im=petals(im,b*.45,90,False,1.6,gold=0.); im=im*(1-m[...,None])+m[...,None]*LAC if i!=1 else goldtype(shade(im,m),m,b); im=petals(im,b*.45,150,True,1.6,gold=0.); return im,fx(bloom=.4,vig=.5,grain=.8,shake=6*punch(b,8),split=7*np.exp(-q*5),zb=.05*np.exp(-q*6))
@@ -163,7 +164,7 @@ def f_lake(b,l,n):
     """break: the flowering branch over black water, the logo at rest"""
     u=l/n; im=lacquer(b,.10,.02)+glow(.1,-.1,.75,GOLD,.16); im=sun(im,1290,360,270,None,1.,goldleaf(b,.80)); im=bloom_(im,b,5.,-60-40*u,-190,1.0,light=.92); c,a=metal(rx=.04,ry=.40-.62*u,dist=6.8-.8*u,cy=-.015,L=-1+l*.5,kind=1,t=b); im*=1-.5*soft(a,30)[...,None]; im=over(im,c*1.05,a); im=petals(im,b*.45,60,False,.6,gold=.05); im=floor(im,b,.66,.50); im=petals(im,b*.45,110,True,.6,gold=0.); return im+dust(b*.45,150,.7),fx(bloom=.65,vig=.65,grain=.9,zb=.05*smooth((l-6)/2))
 def f_final(b,l,n):
-    e=ease(l/1.4,3); k=1-smooth((l-6.2)/1.4); im=lacquer(b,.22,.06)+glow(0,-.05,.85,GOLD,.20*np.exp(-l*.2)); im=bloom_(im,b,6.,-120,-270,1.,light=.8); im=bloom_(im,b,6.,-120,-230,1.,True,light=.8); im=petals(im,b*.45,220,False,1.,burst_=sec(l)+.03,gold=.25); c,a=metal(rx=0,ry=.22*np.sin(l*.3)*np.exp(-l*.2),dist=5.3-1.*(1-ease(l,4)),cy=-.03,L=b*.32,kind=1,t=b); im*=1-.65*soft(a,40)[...,None]; im=over(im,c*1.15,a); m=mask(ty('BIGROOM TECHNO   HARD TECHNO   HARDSTYLE',32,'Bodoni-500',.26),W/2,H*.78); shade(im,m,.75,14); shade(im,m,.85,60); cap_(im,'BIGROOM TECHNO   HARD TECHNO   HARDSTYLE',W/2,H*.78,smooth((l-2)/.8),32,.26); im=petals(im,b*.45,240,True,1.,burst_=sec(l)+.03,gold=.2); im+=dust(b*.45,170,.9)
+    e=ease(l/1.4,3); k=1-smooth((l-6.2)/1.4); im=lacquer(b,.22,.06)+glow(0,-.05,.85,GOLD,.20*np.exp(-l*.2)); im=bloom_(im,b,6.,-120,-470,1.,light=.8); im=bloom_(im,b,6.,-120,-430,1.,True,light=.8); im=petals(im,b*.45,220,False,1.,burst_=sec(l)+.03,gold=.25); c,a=metal(rx=0,ry=.22*np.sin(l*.3)*np.exp(-l*.2),dist=5.3-1.*(1-ease(l,4)),cy=-.03,L=b*.32,kind=1,t=b); im*=1-.65*soft(a,40)[...,None]; im=over(im,c*1.15,a); m=mask(ty('BIGROOM TECHNO   HARD TECHNO   HARDSTYLE',32,'Bodoni-500',.26),W/2,H*.85); shade(im,m,.75,14); shade(im,m,.85,60); cap_(im,'BIGROOM TECHNO   HARD TECHNO   HARDSTYLE',W/2,H*.85,smooth((l-2)/.8),32,.26); im=petals(im,b*.45,240,True,1.,burst_=sec(l)+.03,gold=.2); im+=dust(b*.45,170,.9)
     return im*k,fx(bloom=.7,vig=.65,grain=.9,shake=22*np.exp(-l*3),split=14*np.exp(-l*4),flash=.30*np.exp(-l*6),zb=.10*np.exp(-l*5))
 SHOTS=[(0,8,f_night),(8,16,f_branch),(16,20,f_muse('A10',1,'sun',None,('FEMALE DJ IN JAPAN','FRESH TOP20 DJANES AWARD 2022'),num='No.1')),(20,24,f_muse('A13',-1,'silk',None,('DJANEMAG ASIA TOP50','2023'),num='No.16')),(24,30,f_storm),(30,32,f_void),(32,40,f_drop(1)),
- (40,44,f_byobu('A13',None)),(44,46,f_live('L4',.55,.42,1.02)),(46,48,f_live('L2',.5,.30,1.02)),(48,52,f_muse('A01',1,'red','桃')),(52,56,f_genre),(56,60,f_muse('A03',-1,'sun','華')),(60,64,f_muse('A10',1,'leaf','舞')),(64,72,f_lake),(72,76,f_drop(-1,'red',4.8)),(76,80,f_byobu('A05',None)),(80,82,f_live('L1',.52,.36,1.02)),(82,84,f_live('L4',.55,.42,1.1)),(84,88,f_muse('A13',0,'sun')),(88,96,f_final)]
+ (40,44,f_byobu('A13',None)),(44,46,f_live('L4',.55,.42,1.02)),(46,48,f_live('L2',.5,.30,1.02)),(48,52,f_muse('A01',1,'red','桃')),(52,56,f_genre),(56,60,f_muse('A03',-1,'sun','華')),(60,64,f_muse('A10',1,'leaf','舞')),(64,72,f_lake),(72,76,f_drop(-1,'red',5.15)),(76,80,f_byobu('A05',None)),(80,82,f_live('L1',.52,.36,1.02)),(82,84,f_live('L4',.55,.42,1.1)),(84,88,f_muse('A13',0,'sun')),(88,96,f_final)]
