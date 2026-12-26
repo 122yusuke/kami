@@ -33,12 +33,12 @@ class Pg(Glam):                                                           # prin
         s.type('PEACH SEASON / TURN IT UP / ALL NIGHT LONG', -.345, -.470, .013, sm, anchor=-1, f=SAN); return s.done()
     def photo(s, n, i, x=0., y=.16, h=1.55): c = CO[i]; s.begin(); s.go('stu', ca=c[1], cb=c[2], sp=(.0, .1), hor=-99.); s.girl(n, x, y, h); return s.done()
     def words(s, big, lines, bg, ink, ac, no):
-        s.begin(bg); hs = [min(.40, .66/s.tt(w, SIT, 0)[1]) for w in big]; y = .20+.05*(len(big)-1)
+        s.begin(bg); hs = [min(.40 if len(big) == 1 else .29, .66/s.tt(w, SIT, 0)[1]) for w in big]; y = .20+.05*(len(big)-1)
         s.type('PEACH', -.33, .455, .018, ink, anchor=-1); s.type(no, .33, .455, .018, ink, anchor=1)
         for w, f in zip(big, hs): s.type(w, -.335, y-f*.25, f, ac, anchor=-1, f=SIT, tr=0); y -= f*.86
         y = min(y-.02, -.12)
         for j, w in enumerate(lines): f = min(.034, .66/s.tt(w, SAN)[1]); s.type(w, -.33, y-.048*j, f, ink, anchor=-1)
-        for j in range(5): s.type('OPENING ISSUE  '*3, 0, -.40-.022*j, .011, tuple(.5*(a+b) for a, b in zip(ink, bg)), f=SAN, cut=(-.33, -9, .33, 9))
+        for j in range(5): s.type('OPENING ISSUE  '*3, 0, -.415-.018*j, .011, tuple(.5*(a+b) for a, b in zip(ink, bg)), f=SAN, cut=(-.33, -9, .33, 9))
         return s.done()
     def place(s, j):
         c = CO[j % 8]; w = PLACES[j]; s.begin(); s.go('stu', ca=c[1], cb=c[2], sp=(0, .1), hor=-99.); s.girl(CO[(j*3+1) % 8][0], .0, .18, 1.62); f = min(.20, .70/s.tt(w, SIT, 0)[1]); s.type(w.title(), 0, -.30, f*(1.0), W1, f=SIT, tr=0); s.type(f'{j+1:02d} / 11', .33, .455, .018, W1, anchor=1); s.type('WORLD TOUR', -.33, .455, .018, W1, anchor=-1); return s.done()
@@ -76,7 +76,7 @@ def film(s, t):
     s.t = t; n = t/BAR; b = int(n+1e-6); u = t-b*BAR; bt = int(t/B+1e-6); v = t-bt*B; on = 4 <= n < 15 or 16 <= n < 24 or 28 <= n < 32; k = math.exp(-v/.12) if on else 0.
     s.begin(); FC = dict(fc=(1., .86, .82))
     if n < 4:                                                            # close over the printed sheet, light sliding across the gloss
-        g = int(n+1e-6); q = n-g; A = (((-.16, .400), (.08, .425), .155), ((-.20, -.30), (-.02, -.24), .15), ((.20, .30), (.08, .10), .22), ((0, .0), (0, .0), .60))[g]; c = (0, 2, 1, 0)[g]; x, y = (lp(A[0][j], A[1][j], q) for j in (0, 1)); z = A[2]*(1 if g < 3 else lp(1.7, 1.0, eo(q, 3))); d = z/.36*.86; s.stu((.05, .02, .025), (.004, .002, .004)); s.d3(); s.cam((x-.25*d, y-.35*d, -d), (x, y, 0), roll=(.12, -.10, .08, 0)[g]*(1-q*.5)); s.cov(f'c{c}', 0, 0, 0, gloss=1.8, li=1.0); s.d2(); return s.end(fade=ss(0, .5, t) if g == 0 else 1., bloom=.35, vig=1.)
+        g = int(n+1e-6); q = n-g; A = (((-.16, .400), (.08, .425), .155), ((.10, .24), (-.03, .215), .21), ((.20, .30), (.08, .10), .22), ((0, .0), (0, .0), .60))[g]; c = (0, 2, 1, 0)[g]; x, y = (lp(A[0][j], A[1][j], q) for j in (0, 1)); z = A[2]*(1 if g < 3 else lp(1.7, 1.0, eo(q, 3))); d = z/.36*.86; s.stu((.05, .02, .025), (.004, .002, .004)); s.d3(); s.cam((x-.25*d, y-.35*d, -d), (x, y, 0), roll=(.12, -.10, .08, 0)[g]*(1-q*.5)); s.cov(f'c{c}', 0, 0, 0, gloss=1.8, li=1.0); s.d2(); return s.end(fade=ss(0, .5, t) if g == 0 else 1., bloom=.35, vig=1.)
     if n < 8:                                                            # it stands up and turns; a new cover every two beats
         T = t-4*BAR; j = min(int(T/(2*B)+1e-6), 7); q = T-j*2*B; c = CO[j]; e = back(q/.42); s.stu(c[1], c[2], (0, .1), -.30); s.d3(); s.cam((.9*math.sin(T*.35-.5), .10, -1.95+.02*T), (0, 0, 0)); s.cov(f'c{j}', 0, .0+.012*k, 0, 1.0, ry=(1-e)*3.0*(-1)**j+.20*math.sin(T*.9), rz=.02*math.sin(T*2), sh=.45)
         for sd in (-1, 1): s.cov(f'c{(j+(1 if sd > 0 else 7)) % 8}', sd*(1.02+.8*(1-e)), 0, .65, .92, ry=-sd*.55+.1*math.sin(T), sh=.4)
