@@ -12,6 +12,9 @@ for k in A_MONOLITH B_ARENA C_PEACHPOP D_LIQUID E_NEONCITY F_BLOSSOM G_LASER H_W
   for f in "$W"/seg3/$l??.mp4; do echo "file '$(basename "$f")'"; done > "$W/seg3/$l.txt"; ffmpeg -v error -y -f concat -i "$W/seg3/$l.txt" -c copy "$W/master_$l.mp4"
   [ $RS = 1 ] || ffmpeg -v error -y -i "$W/master_$l.mp4" -i "$W/snd/$l.wav" -af volume=-1.8dB -c:v libx264 -preset fast -b:v 34M -maxrate 60M -bufsize 60M "${BT[@]}" "${AU[@]}" "${O}_4K60.mp4"
   VF=scale=1920:1080:flags=lanczos; VOL=-1.8; [ $l = F ] && VOL=-3.6
-  [ $l = E ] && VF="$VF,format=yuv420p,split[a][b];[b]tmix=frames=3[m];[a][m]overlay=format=yuv420:enable='between(t,2.6,6.6)+between(t,8.6,12)+between(t,18.5,24.2)+between(t,31,34)'"      # fast flight: softer flicker
+  if [ $l = E ]; then      # softer flicker in the fast street flights: blended frames, or (while her photos fill the screen) dimmed light, so faces stay sharp
+    r(){ echo "clip(min(t-$1,$2-t)/0.3,0,1)"; }; K="(1-0.36*max($(r 18.9 22.9),$(r 31.95 33.75)))"
+    VF="$VF,format=yuv420p,split[a][b];[b]tmix=frames=3[m];[a][m]overlay=format=yuv420:enable='between(t,2.6,6.6)+between(t,8.6,12)+between(t,22.75,23.93)',eq=contrast='$K':brightness='0.437*($K-1)':saturation='$K':eval=frame"
+  fi
   ffmpeg -v error -y -i "$W/master_$l.mp4" -i "$W/snd/$l.wav" -vf "$VF" -af volume=${VOL}dB -c:v libx264 -preset medium -crf 16 -maxrate 40M -bufsize 40M "${BT[@]}" "${AU[@]}" "${O}_1080p60.mp4"
 done
