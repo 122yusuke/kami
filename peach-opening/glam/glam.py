@@ -22,16 +22,19 @@ void main(){vec2 s=scr();if(s.x<cut.x||s.x>cut.z||s.y<cut.y||s.y>cut.w)discard;v
 TYPE = GL+'''uniform sampler2D tx;uniform vec2 c,hs;uniform vec3 c0,c1;uniform float rt,alpha,wipe,glow;uniform vec4 cut;void main(){vec2 s=scr();if(s.x<cut.x||s.x>cut.z||s.y<cut.y||s.y>cut.w)discard;vec2 u=rot(rt)*(s-c)/hs*vec2(.5,-.5)+.5;if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)discard;float a=texture(tx,u).r*alpha*smoothstep(0.,.04,wipe*1.04-u.x);o=vec4(mix(c0,c1,u.y)*a,a)*vec4(vec3(glow),1);}'''
 FLOOR = GL+'''uniform sampler2D a;uniform float hy,amp,refl;uniform vec3 tint,base;void main(){vec2 s=scr();float dy=hy-s.y;if(dy<0.)discard;float z=.10/(dy+.012);vec2 w=vec2(s.x*z*4.,z*6.);
  float n=N(w*vec2(1.6,1.)+vec2(0,tm*.35))-.5+.5*(N(w*vec2(4.,2.4)-tm*.3)-.5);vec2 u=vec2(s.x+n*amp*(.3+dy),hy+dy*(1.+.10*n)+n*amp*1.8*(.25+dy));vec2 v=u*res.y/res+.5;vec3 c=textureLod(a,v,1.+5.*dy).rgb*(v.y<1.?1.:0.);float f=refl*mix(1.,.35,smoothstep(0.,.45,dy));o=vec4(base+c*tint*f,1);}'''
-POST = GL+'''uniform sampler2D a;uniform float gain,raw,fade,flash,bloom,vig,grain,ca,thr;uniform vec3 fc;
-vec3 blur(vec2 u,float l){vec2 e=exp2(l)/res;vec3 c=textureLod(a,u,l).rgb*4.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)if(i!=0||j!=0)c+=textureLod(a,u+vec2(i,j)*e,l).rgb*(i*j==0?2.:1.);return c/16.;}
-void main(){vec2 u=gl_FragCoord.xy/res,q=u-.5;vec3 c=vec3(texture(a,u+q*ca).r,texture(a,u).g,texture(a,u-q*ca).b);vec3 b=vec3(0);for(int i=2;i<8;i++)b+=max(blur(u,float(i))-thr,0.)*(i<5?1.:.8);c+=b*bloom/5.;c*=1./(1.+vig*dot(q,q)*dot(q,q)*14.);c=mix(c,fc,flash);
+BLOOM = GL+'''uniform sampler2D a;uniform float thr;uniform vec2 full;
+vec3 blur(vec2 u,float l){vec2 e=exp2(l)/full;vec3 c=textureLod(a,u,l).rgb*4.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)if(i!=0||j!=0)c+=textureLod(a,u+vec2(i,j)*e,l).rgb*(i*j==0?2.:1.);return c/16.;}
+void main(){vec2 u=gl_FragCoord.xy/res;vec3 b=vec3(0);for(int i=2;i<8;i++)b+=max(blur(u,float(i))-thr,0.)*(i<5?1.:.8);o=vec4(b,1);}'''
+POST = GL+'''uniform sampler2D a,bl;uniform float gain,raw,fade,flash,bloom,vig,grain,ca;uniform vec3 fc;
+void main(){vec2 u=gl_FragCoord.xy/res,q=u-.5;vec3 c=vec3(texture(a,u+q*ca).r,texture(a,u).g,texture(a,u-q*ca).b);c+=texture(bl,u).rgb*bloom/5.;c*=1./(1.+vig*dot(q,q)*dot(q,q)*14.);c=mix(c,fc,flash);
  c*=gain;if(raw<.5)c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));c+=(H(gl_FragCoord.xy+fract(tm*7.1)*91.)-.5)*grain;o=vec4(c*fade,1);}'''
 ALL = (-9., -9., 9., 9.)
 class Glam(Base):
     def __init__(s, *a, **progs):
         super().__init__(*a); c = s.c; T = lambda: c.texture((s.W, s.H), 4, dtype='f2'); s.a, s.b = T(), T(); s.fa, s.fb = c.framebuffer([s.a]), c.framebuffer([s.b]); s.out = c.simple_framebuffer((s.W, s.H), 3); s.P = {}
-        for n, f in dict(photo=PHOTO, type=TYPE, floor=FLOOR, post=POST, **progs).items(): p = c.program(vertex_shader=VS, fragment_shader=f); s.P[n] = (p, c.vertex_array(p, []))
-        for t in (s.a, s.b): t.repeat_x = t.repeat_y = False
+        for n, f in dict(photo=PHOTO, type=TYPE, floor=FLOOR, bloom=BLOOM, post=POST, **progs).items(): p = c.program(vertex_shader=VS, fragment_shader=f); s.P[n] = (p, c.vertex_array(p, []))
+        s.q = c.texture((s.W//4, s.H//4), 4, dtype='f2'); s.fq = c.framebuffer([s.q])
+        for t in (s.a, s.b, s.q): t.repeat_x = t.repeat_y = False
     def begin(s, bg=(0, 0, 0)): s.fa.use(); s.c.enable(moderngl.BLEND); s.c.blend_func = moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA; s.fa.clear(*bg, 1)
     def go(s, n, add=False, **k):
         s.c.blend_func = (moderngl.ONE, moderngl.ONE) if add else (moderngl.ONE, moderngl.ONE_MINUS_SRC_ALPHA); p, v = s.P[n]; setu(p, res=(s.W, s.H), tm=s.t, **k); v.render(moderngl.TRIANGLES, vertices=3)
@@ -52,4 +55,6 @@ class Glam(Base):
         im = s.logoim() if w == 'LOGO' else s.textim(w, 'ArchivoExpBlack', 0); bb = im.getbbox(); im = im.crop(bb); q = 300; im = im.resize((round(im.width*q/im.height), q), Image.LANCZOS); f = s.field(np.asarray(im).astype('f4')/255, q, .8); return s.tex(f), im.width/im.height
     def floor(s, hy, **k): s.c.copy_framebuffer(s.fb, s.fa); s.b.build_mipmaps(); s.fa.use(); s.b.use(0); s.go('floor', **{**dict(a=0, hy=hy, amp=.05, refl=.6, tint=(1, 1, 1), base=(0, 0, 0)), **k})
     def end(s, fade=1., flash=0., fc=(1, .8, .7), bloom=.6, vig=.7, grain=.022, ca=.002, thr=.8, raw=0., gain=1.):
-        s.a.build_mipmaps(); s.out.use(); s.c.disable(moderngl.BLEND); s.a.use(0); s.go('post', a=0, fade=fade, flash=flash, fc=fc, bloom=bloom, vig=vig, grain=grain, ca=ca, thr=thr, raw=raw, gain=gain); return np.frombuffer(s.out.read(components=3, alignment=1), 'u1').reshape(s.H, s.W, 3)[::-1]
+        s.a.build_mipmaps(); s.c.disable(moderngl.BLEND); s.a.use(0)
+        if bloom > 0: p, v = s.P['bloom']; s.fq.use(); setu(p, res=(s.W//4, s.H//4), full=(s.W, s.H), a=0, thr=thr); v.render(moderngl.TRIANGLES, vertices=3)     # soft light needs only a quarter of the pixels
+        s.out.use(); s.q.use(1); s.go('post', a=0, bl=1, fade=fade, flash=flash, fc=fc, bloom=bloom, vig=vig, grain=grain, ca=ca, raw=raw, gain=gain); return np.frombuffer(s.out.read(components=3, alignment=1), 'u1').reshape(s.H, s.W, 3)[::-1]
